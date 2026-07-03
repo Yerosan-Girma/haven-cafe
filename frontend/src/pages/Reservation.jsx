@@ -1,0 +1,287 @@
+ import React, { useState } from 'react'
+import { motion } from 'framer-motion'
+import { HiCalendar, HiClock, HiUserGroup, HiCheckCircle } from 'react-icons/hi'
+import SectionTitle from '../components/common/SectionTitle'
+
+const Reservation = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    date: '',
+    time: '',
+    guests: 2,
+    occasion: 'none',
+    specialRequests: '',
+    tablePreference: 'no-preference',
+  })
+
+  const [isSubmitted, setIsSubmitted] = useState(false)
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    // Handle reservation submission
+    console.log(formData)
+    setIsSubmitted(true)
+  }
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    })
+  }
+
+  if (isSubmitted) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="pt-24 pb-16 min-h-screen flex items-center justify-center"
+      >
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", stiffness: 200, damping: 20 }}
+          className="text-center bg-white rounded-3xl p-12 shadow-2xl max-w-md mx-4"
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1 }}
+            className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6"
+          >
+            <HiCheckCircle className="text-5xl text-green-500" />
+          </motion.div>
+          <h2 className="text-2xl font-heading font-bold text-gray-800 mb-4">
+            Reservation Confirmed!
+          </h2>
+          <p className="text-gray-600 mb-6">
+            Thank you for your reservation. We've sent a confirmation to your email.
+          </p>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setIsSubmitted(false)}
+            className="px-8 py-3 bg-amber-600 text-white rounded-full font-semibold hover:shadow-lg transition-all"
+          >
+            Make Another Reservation
+          </motion.button>
+        </motion.div>
+      </motion.div>
+    )
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="pt-24 pb-16"
+    >
+      <div className="container-custom">
+        <SectionTitle
+          title="Make a Reservation"
+          subtitle="Book your table and we'll prepare something special for you"
+        />
+
+        <div className="max-w-4xl mx-auto">
+          <motion.form
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            onSubmit={handleSubmit}
+            className="bg-white rounded-3xl shadow-2xl p-8 md:p-12"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Your Name *
+                </label>
+                <div className="relative">
+                  <HiUserGroup className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    className="input-field pl-12"
+                    placeholder="John Doe"
+                  />
+                </div>
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  className="input-field"
+                  placeholder="john@example.com"
+                />
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Phone Number *
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                  className="input-field"
+                  placeholder="(555) 000-0000"
+                />
+              </div>
+
+              {/* Guests */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Number of Guests *
+                </label>
+                <select
+                  name="guests"
+                  value={formData.guests}
+                  onChange={handleChange}
+                  required
+                  className="input-field"
+                >
+                  {[...Array(20)].map((_, i) => (
+                    <option key={i + 1} value={i + 1}>
+                      {i + 1} {i + 1 === 1 ? 'Guest' : 'Guests'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Date */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Date *
+                </label>
+                <div className="relative">
+                  <HiCalendar className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="date"
+                    name="date"
+                    value={formData.date}
+                    onChange={handleChange}
+                    required
+                    className="input-field pl-12"
+                  />
+                </div>
+              </div>
+
+              {/* Time */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Time *
+                </label>
+                <div className="relative">
+                  <HiClock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <select
+                    name="time"
+                    value={formData.time}
+                    onChange={handleChange}
+                    required
+                    className="input-field pl-12"
+                  >
+                    <option value="">Select time</option>
+                    <option value="07:00">7:00 AM</option>
+                    <option value="08:00">8:00 AM</option>
+                    <option value="09:00">9:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="13:00">1:00 PM</option>
+                    <option value="14:00">2:00 PM</option>
+                    <option value="15:00">3:00 PM</option>
+                    <option value="18:00">6:00 PM</option>
+                    <option value="19:00">7:00 PM</option>
+                    <option value="20:00">8:00 PM</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Occasion */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Occasion
+                </label>
+                <select
+                  name="occasion"
+                  value={formData.occasion}
+                  onChange={handleChange}
+                  className="input-field"
+                >
+                  <option value="none">No Special Occasion</option>
+                  <option value="birthday">Birthday</option>
+                  <option value="anniversary">Anniversary</option>
+                  <option value="business">Business Meeting</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              {/* Table Preference */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Table Preference
+                </label>
+                <select
+                  name="tablePreference"
+                  value={formData.tablePreference}
+                  onChange={handleChange}
+                  className="input-field"
+                >
+                  <option value="no-preference">No Preference</option>
+                  <option value="indoor">Indoor</option>
+                  <option value="outdoor">Outdoor</option>
+                  <option value="window">By the Window</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Special Requests */}
+            <div className="mt-8">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Special Requests
+              </label>
+              <textarea
+                name="specialRequests"
+                value={formData.specialRequests}
+                onChange={handleChange}
+                rows="4"
+                className="input-field resize-none"
+                placeholder="Any special requests or dietary requirements?"
+              />
+            </div>
+
+            {/* Submit */}
+            <motion.div className="mt-8">
+              <motion.button
+                type="submit"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl font-semibold text-lg hover:shadow-lg hover:shadow-amber-500/50 transition-all"
+              >
+                Reserve Table
+              </motion.button>
+            </motion.div>
+          </motion.form>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+export default Reservation
