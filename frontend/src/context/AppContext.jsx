@@ -1,0 +1,80 @@
+import React, { createContext, useContext, useState, useEffect } from 'react'
+import axios from 'axios'
+
+const AppContext = createContext()
+
+export const useAppContext = () => useContext(AppContext)
+
+export const AppProvider = ({ children }) => {
+  const [isLoading, setIsLoading] = useState(false)
+  const [menuItems, setMenuItems] = useState([])
+  const [featuredItems, setFeaturedItems] = useState([])
+  const [cart, setCart] = useState([])
+
+  const API_URL = 'http://localhost:5000/api'
+
+  // Fetch menu items
+  const fetchMenuItems = async () => {
+    try {
+      setIsLoading(true)
+      const { data } = await axios.get(`${API_URL}/menu`)
+      setMenuItems(data.data)
+    } catch (error) {
+      console.error('Error fetching menu:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Fetch featured items
+  const fetchFeaturedItems = async () => {
+    try {
+      const { data } = await axios.get(`${API_URL}/menu/featured`)
+      setFeaturedItems(data.data)
+    } catch (error) {
+      console.error('Error fetching featured items:', error)
+    }
+  }
+
+  // Add to cart
+  const addToCart = (item) => {
+    setCart(prevCart => {
+      const existingItem = prevCart.find(cartItem => cartItem._id === item._id)
+      if (existingItem) {
+        return prevCart.map(cartItem =>
+          cartItem._id === item._id
+            ? { ...cartItem, quantity: cartItem.quantity + 1 }
+            : cartItem
+        )
+      }
+      return [...prevCart, { ...item, quantity: 1 }]
+    })
+  }
+
+  // Remove from cart
+  const removeFromCart = (itemId) => {
+    setCart(prevCart => prevCart.filter(item => item._id !== itemId))
+  }
+
+  useEffect(() => {
+    fetchMenuItems()
+    fetchFeaturedItems()
+  }, [])
+
+  const value = {
+    isLoading,
+    menuItems,
+    featuredItems,
+    cart,
+    addToCart,
+    removeFromCart,
+    fetchMenuItems,
+    fetchFeaturedItems
+  }
+
+  return (
+    <AppContext.Provider value={value}>
+      {children}
+    </AppContext.Provider>
+  )
+}
