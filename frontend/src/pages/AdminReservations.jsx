@@ -16,6 +16,7 @@ const AdminReservations = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [showStatusModal, setShowStatusModal] = useState(false)
   const [newStatus, setNewStatus] = useState('')
+  const [adminNotes, setAdminNotes] = useState('')
 
   useEffect(() => {
     fetchReservations()
@@ -75,7 +76,7 @@ const AdminReservations = () => {
     if (!selectedReservation || !newStatus) return
 
     try {
-      const response = await adminAPI.updateReservationStatus(selectedReservation._id, newStatus)
+      const response = await adminAPI.updateReservationStatus(selectedReservation._id, newStatus, adminNotes)
       if (response.data.success) {
         setReservations(reservations.map(res =>
           res._id === selectedReservation._id ? response.data.reservation : res
@@ -83,6 +84,7 @@ const AdminReservations = () => {
         setShowStatusModal(false)
         setSelectedReservation(null)
         setNewStatus('')
+        setAdminNotes('')
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update reservation status')
@@ -177,7 +179,7 @@ const AdminReservations = () => {
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Confirmation</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Customer</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Date & Time</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Guests</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Details</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Status</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Actions</th>
                 </tr>
@@ -202,6 +204,9 @@ const AdminReservations = () => {
                           <p className="font-medium text-gray-800">{reservation.name}</p>
                           <p className="text-sm text-gray-500">{reservation.email}</p>
                           <p className="text-sm text-gray-500">{reservation.phone}</p>
+                          {reservation.user && (
+                            <p className="text-xs text-purple-600 mt-1">Registered User</p>
+                          )}
                         </div>
                       </td>
                       <td className="px-6 py-4">
@@ -212,11 +217,26 @@ const AdminReservations = () => {
                           <p className="text-sm text-gray-500">{reservation.time}</p>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-gray-600">{reservation.guests}</td>
                       <td className="px-6 py-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(reservation.status)}`}>
-                          {reservation.status}
-                        </span>
+                        <div>
+                          <p className="text-gray-800 font-medium">{reservation.guests} guests</p>
+                          <p className="text-xs text-gray-500 capitalize">{reservation.tablePreference.replace('-', ' ')}</p>
+                          {reservation.specialRequests && (
+                            <p className="text-xs text-amber-600 mt-1 truncate max-w-[150px]" title={reservation.specialRequests}>
+                              {reservation.specialRequests}
+                            </p>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div>
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(reservation.status)}`}>
+                            {reservation.status}
+                          </span>
+                          {reservation.occasion !== 'none' && (
+                            <p className="text-xs text-amber-600 mt-1 capitalize">{reservation.occasion}</p>
+                          )}
+                        </div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">
@@ -224,6 +244,7 @@ const AdminReservations = () => {
                             onClick={() => {
                               setSelectedReservation(reservation)
                               setNewStatus(reservation.status)
+                              setAdminNotes(reservation.adminNotes || '')
                               setShowStatusModal(true)
                             }}
                             className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
@@ -299,7 +320,7 @@ const AdminReservations = () => {
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 mb-6"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 mb-4"
               >
                 <option value="pending">Pending</option>
                 <option value="confirmed">Confirmed</option>
@@ -307,6 +328,18 @@ const AdminReservations = () => {
                 <option value="cancelled">Cancelled</option>
                 <option value="no-show">No Show</option>
               </select>
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Admin Notes (optional)
+                </label>
+                <textarea
+                  value={adminNotes}
+                  onChange={(e) => setAdminNotes(e.target.value)}
+                  rows="3"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                  placeholder="Add any notes about this reservation..."
+                />
+              </div>
               <div className="flex justify-end space-x-4">
                 <button
                   onClick={() => {

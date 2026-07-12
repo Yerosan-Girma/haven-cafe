@@ -23,6 +23,7 @@ const Reservation = () => {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [confirmationNumber, setConfirmationNumber] = useState('')
 
   // Auto-fill form with logged in user's data
   useEffect(() => {
@@ -41,9 +42,45 @@ const Reservation = () => {
     setIsSubmitting(true)
     setError('')
 
+    // Validate form data
+    if (!formData.name || !formData.email || !formData.phone || !formData.date || !formData.time || !formData.guests) {
+      setError('Please fill in all required fields')
+      setIsSubmitting(false)
+      return
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(formData.email)) {
+      setError('Please enter a valid email address')
+      setIsSubmitting(false)
+      return
+    }
+
+    // Validate phone number (basic format)
+    const phoneRegex = /^[\d\-\+\(\)\s]+$/
+    if (!phoneRegex.test(formData.phone) || formData.phone.length < 10) {
+      setError('Please enter a valid phone number')
+      setIsSubmitting(false)
+      return
+    }
+
+    // Validate date is not in the past
+    const selectedDate = new Date(formData.date)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    selectedDate.setHours(0, 0, 0, 0)
+    
+    if (selectedDate < today) {
+      setError('Reservation date cannot be in the past')
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       const response = await reservationAPI.create(formData)
       if (response.data.success) {
+        setConfirmationNumber(response.data.data.confirmationNumber)
         setIsSubmitted(true)
       }
     } catch (err) {

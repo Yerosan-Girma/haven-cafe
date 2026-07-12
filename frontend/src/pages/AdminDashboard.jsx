@@ -11,6 +11,7 @@ const AdminDashboard = () => {
   const [stats, setStats] = useState(null)
   const [recentReservations, setRecentReservations] = useState([])
   const [recentUsers, setRecentUsers] = useState([])
+  const [potentialConflicts, setPotentialConflicts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -26,6 +27,7 @@ const AdminDashboard = () => {
         setStats(response.data.stats)
         setRecentReservations(response.data.recentReservations)
         setRecentUsers(response.data.recentUsers)
+        setPotentialConflicts(response.data.potentialConflicts || [])
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load dashboard data')
@@ -130,6 +132,23 @@ const AdminDashboard = () => {
           title="Admin Dashboard"
           subtitle="Manage your cafe's users, reservations, and orders"
         />
+
+        {/* Conflict Alert */}
+        {potentialConflicts.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-8 p-4 bg-red-50 border border-red-200 rounded-xl"
+          >
+            <h4 className="font-semibold text-red-700 mb-2">⚠️ Potential Scheduling Conflicts</h4>
+            <p className="text-sm text-red-600 mb-3">
+              {potentialConflicts.length} time slot(s) have more than 3 reservations. Please review and adjust as needed.
+            </p>
+            <Link to="/admin/reservations" className="text-sm text-red-700 font-medium hover:underline">
+              View Reservations →
+            </Link>
+          </motion.div>
+        )}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
