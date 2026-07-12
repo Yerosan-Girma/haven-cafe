@@ -1,6 +1,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { HiStar, HiQuote } from 'react-icons/hi'
+import { HiStar } from 'react-icons/hi'
+import { FaQuoteLeft } from 'react-icons/fa'
 import SectionTitle from '../common/SectionTitle'
 
 const Testimonials = () => {
@@ -32,7 +33,7 @@ const Testimonials = () => {
     <section className="section-padding bg-gradient-to-b from-white to-cream relative">
       {/* Background decoration */}
       <div className="absolute top-20 left-10 text-9xl text-amber-200/30 select-none">
-        <HiQuote />
+        <FaQuoteLeft />
       </div>
 
       <div className="container-custom relative">
@@ -54,7 +55,7 @@ const Testimonials = () => {
             >
               {/* Quote mark */}
               <div className="absolute -top-4 -right-4 w-12 h-12 bg-amber-600 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                <HiQuote className="text-2xl text-white" />
+                <FaQuoteLeft className="text-2xl text-white" />
               </div>
 
               {/* User Info */}

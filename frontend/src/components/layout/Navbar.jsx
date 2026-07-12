@@ -62,7 +62,7 @@ const Navbar = () => {
               ☕
             </motion.div>
             <span className="text-2xl font-heading font-bold gradient-text">
-              Brew Haven
+              Haven Cafe
             </span>
           </Link>
 

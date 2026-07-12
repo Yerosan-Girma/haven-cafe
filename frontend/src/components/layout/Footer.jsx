@@ -125,7 +125,7 @@ const Footer = () => {
           className="border-t border-white/10 pt-8 mt-8 text-center"
         >
           <p className="text-coffee-300">
-            © 2024 Brew Haven. All rights reserved. Crafted with ❤️ and ☕
+            © 2024 Yerosan Girma. All rights reserved. Crafted with ❤ and ☕
           </p>
         </motion.div>
       </div>

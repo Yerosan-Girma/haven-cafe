@@ -20,7 +20,7 @@ export const AppProvider = ({ children }) => {
       const { data } = await axios.get(`${API_URL}/menu`)
       setMenuItems(data.data)
     } catch (error) {
-      console.error('Error fetching menu:', error)
+      // Error fetching menu - using fallback data
     } finally {
       setIsLoading(false)
     }
@@ -32,7 +32,7 @@ export const AppProvider = ({ children }) => {
       const { data } = await axios.get(`${API_URL}/menu/featured`)
       setFeaturedItems(data.data)
     } catch (error) {
-      console.error('Error fetching featured items:', error)
+      // Error fetching featured items - using fallback data
     }
   }
 

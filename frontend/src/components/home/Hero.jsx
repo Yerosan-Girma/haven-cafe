@@ -84,7 +84,7 @@ const Hero = () => {
             }}
             transition={{ duration: 2, repeat: Infinity }}
           >
-            ✨ Welcome to Brew Haven
+            ✨ Welcome to Haven Cafe
           </motion.span>
         </motion.div>
 
@@ -101,7 +101,7 @@ const Hero = () => {
           className="text-lg md:text-xl text-gray-300 mb-10 max-w-3xl mx-auto"
         >
           Experience the art of coffee making. From ethically sourced beans to 
-          expertly crafted beverages, every cup is a masterpiece at Brew Haven.
+          expertly crafted beverages, every cup is a masterpiece at Haven Cafe.
         </motion.p>
 
         <motion.div

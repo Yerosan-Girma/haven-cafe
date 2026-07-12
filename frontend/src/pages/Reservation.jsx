@@ -2,6 +2,7 @@
 import { motion } from 'framer-motion'
 import { HiCalendar, HiClock, HiUserGroup, HiCheckCircle } from 'react-icons/hi'
 import SectionTitle from '../components/common/SectionTitle'
+import { reservationAPI } from '../utils/api'
 
 const Reservation = () => {
   const [formData, setFormData] = useState({
@@ -17,12 +18,24 @@ const Reservation = () => {
   })
 
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // Handle reservation submission
-    console.log(formData)
-    setIsSubmitted(true)
+    setIsSubmitting(true)
+    setError('')
+
+    try {
+      const response = await reservationAPI.create(formData)
+      if (response.data.success) {
+        setIsSubmitted(true)
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to submit reservation. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleChange = (e) => {
@@ -268,13 +281,19 @@ const Reservation = () => {
 
             {/* Submit */}
             <motion.div className="mt-8">
+              {error && (
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600">
+                  {error}
+                </div>
+              )}
               <motion.button
                 type="submit"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl font-semibold text-lg hover:shadow-lg hover:shadow-amber-500/50 transition-all"
+                disabled={isSubmitting}
+                className="w-full py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl font-semibold text-lg hover:shadow-lg hover:shadow-amber-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Reserve Table
+                {isSubmitting ? 'Submitting...' : 'Reserve Table'}
               </motion.button>
             </motion.div>
           </motion.form>
