@@ -1,0 +1,240 @@
+import React, { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { HiUsers, HiCalendar, HiShoppingBag, HiStar, HiClock, HiCheckCircle, HiXCircle } from 'react-icons/hi'
+import { Link } from 'react-router-dom'
+import { adminAPI } from '../utils/api'
+import { useAuth } from '../context/AuthContext'
+import SectionTitle from '../components/common/SectionTitle'
+
+const AdminDashboard = () => {
+  const { user } = useAuth()
+  const [stats, setStats] = useState(null)
+  const [recentReservations, setRecentReservations] = useState([])
+  const [recentUsers, setRecentUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    fetchDashboardData()
+  }, [])
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true)
+      const response = await adminAPI.getDashboardStats()
+      if (response.data.success) {
+        setStats(response.data.stats)
+        setRecentReservations(response.data.recentReservations)
+        setRecentUsers(response.data.recentUsers)
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load dashboard data')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'confirmed':
+        return 'bg-green-100 text-green-700'
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-700'
+      case 'cancelled':
+        return 'bg-red-100 text-red-700'
+      case 'completed':
+        return 'bg-blue-100 text-blue-700'
+      default:
+        return 'bg-gray-100 text-gray-700'
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="pt-24 pb-16">
+        <div className="container-custom">
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600"></div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="pt-24 pb-16">
+        <div className="container-custom">
+          <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-600">
+            {error}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const statCards = [
+    {
+      title: 'Total Users',
+      value: stats?.totalUsers || 0,
+      icon: HiUsers,
+      color: 'from-blue-500 to-cyan-500',
+      link: '/admin/users'
+    },
+    {
+      title: 'Total Reservations',
+      value: stats?.totalReservations || 0,
+      icon: HiCalendar,
+      color: 'from-amber-500 to-orange-500',
+      link: '/admin/reservations'
+    },
+    {
+      title: 'Pending Reservations',
+      value: stats?.pendingReservations || 0,
+      icon: HiClock,
+      color: 'from-yellow-500 to-amber-500',
+      link: '/admin/reservations'
+    },
+    {
+      title: 'Total Orders',
+      value: stats?.totalOrders || 0,
+      icon: HiShoppingBag,
+      color: 'from-purple-500 to-pink-500',
+      link: '/admin/orders'
+    },
+    {
+      title: 'Total Reviews',
+      value: stats?.totalReviews || 0,
+      icon: HiStar,
+      color: 'from-green-500 to-emerald-500',
+      link: '#'
+    },
+    {
+      title: 'Confirmed Reservations',
+      value: stats?.confirmedReservations || 0,
+      icon: HiCheckCircle,
+      color: 'from-emerald-500 to-teal-500',
+      link: '/admin/reservations'
+    }
+  ]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="pt-24 pb-16"
+    >
+      <div className="container-custom">
+        <SectionTitle
+          title="Admin Dashboard"
+          subtitle="Manage your cafe's users, reservations, and orders"
+        />
+
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          {statCards.map((stat, index) => {
+            const Icon = stat.icon
+            return (
+              <Link key={index} to={stat.link}>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  whileHover={{ scale: 1.02 }}
+                  className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all cursor-pointer"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-gray-600 text-sm font-medium mb-1">{stat.title}</p>
+                      <p className="text-3xl font-bold text-gray-800">{stat.value}</p>
+                    </div>
+                    <div className={`w-14 h-14 bg-gradient-to-r ${stat.color} rounded-xl flex items-center justify-center shadow-lg`}>
+                      <Icon className="text-2xl text-white" />
+                    </div>
+                  </div>
+                </motion.div>
+              </Link>
+            )
+          })}
+        </div>
+
+        {/* Recent Reservations & Users */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Recent Reservations */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 }}
+            className="bg-white rounded-2xl p-6 shadow-lg"
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="font-heading font-bold text-xl text-gray-800">Recent Reservations</h3>
+              <Link to="/admin/reservations" className="text-amber-600 hover:text-amber-700 font-medium text-sm">
+                View All
+              </Link>
+            </div>
+            <div className="space-y-4">
+              {recentReservations.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">No reservations yet</p>
+              ) : (
+                recentReservations.map((reservation) => (
+                  <div key={reservation._id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div className="flex-1">
+                      <p className="font-medium text-gray-800">{reservation.name}</p>
+                      <p className="text-sm text-gray-500">
+                        {new Date(reservation.date).toLocaleDateString()} at {reservation.time}
+                      </p>
+                      <p className="text-sm text-gray-500">{reservation.guests} guests</p>
+                    </div>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(reservation.status)}`}>
+                      {reservation.status}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </motion.div>
+
+          {/* Recent Users */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.4 }}
+            className="bg-white rounded-2xl p-6 shadow-lg"
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="font-heading font-bold text-xl text-gray-800">Recent Users</h3>
+              <Link to="/admin/users" className="text-amber-600 hover:text-amber-700 font-medium text-sm">
+                View All
+              </Link>
+            </div>
+            <div className="space-y-4">
+              {recentUsers.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">No users yet</p>
+              ) : (
+                recentUsers.map((user) => (
+                  <div key={user._id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div className="flex-1">
+                      <p className="font-medium text-gray-800">{user.name}</p>
+                      <p className="text-sm text-gray-500">{user.email}</p>
+                    </div>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      user.role === 'admin' ? 'bg-purple-100 text-purple-700' :
+                      user.role === 'staff' ? 'bg-blue-100 text-blue-700' :
+                      'bg-gray-100 text-gray-700'
+                    }`}>
+                      {user.role}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+export default AdminDashboard

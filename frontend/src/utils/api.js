@@ -46,4 +46,18 @@ export const contactAPI = {
   submit: (data) => api.post('/contact', data),
 };
 
+export const adminAPI = {
+  getDashboardStats: () => api.get('/admin/dashboard'),
+  getAllUsers: () => api.get('/admin/users'),
+  getUser: (id) => api.get(`/admin/users/${id}`),
+  updateUserRole: (id, role) => api.put(`/admin/users/${id}`, { role }),
+  deleteUser: (id) => api.delete(`/admin/users/${id}`),
+  getAllReservations: () => api.get('/admin/reservations'),
+  getReservation: (id) => api.get(`/admin/reservations/${id}`),
+  updateReservationStatus: (id, status) => api.put(`/admin/reservations/${id}/status`, { status }),
+  deleteReservation: (id) => api.delete(`/admin/reservations/${id}`),
+  getAllOrders: () => api.get('/admin/orders'),
+  updateOrderStatus: (id, status) => api.put(`/admin/orders/${id}/status`, { status }),
+};
+
 export default api;

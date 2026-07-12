@@ -1,10 +1,13 @@
- import React, { useState } from 'react'
+ import React, { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { HiCalendar, HiClock, HiUserGroup, HiCheckCircle } from 'react-icons/hi'
+import { HiCalendar, HiClock, HiUserGroup, HiCheckCircle, HiInformationCircle } from 'react-icons/hi'
 import SectionTitle from '../components/common/SectionTitle'
 import { reservationAPI } from '../utils/api'
+import { useAuth } from '../context/AuthContext'
 
 const Reservation = () => {
+  const { user, isAuthenticated } = useAuth()
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -20,6 +23,18 @@ const Reservation = () => {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
+
+  // Auto-fill form with logged in user's data
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        name: user.name || '',
+        email: user.email || '',
+        phone: user.phone || '',
+      }))
+    }
+  }, [user])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -98,6 +113,31 @@ const Reservation = () => {
         />
 
         <div className="max-w-4xl mx-auto">
+          {/* Auth status banner */}
+          {isAuthenticated ? (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3 text-green-700"
+            >
+              <HiCheckCircle className="text-xl flex-shrink-0" />
+              <span className="text-sm">
+                You're signed in as <strong>{user?.name}</strong>. Your reservation will be saved to your account.
+              </span>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-3 text-amber-700"
+            >
+              <HiInformationCircle className="text-xl flex-shrink-0" />
+              <span className="text-sm">
+                <Link to="/login" className="font-semibold underline hover:text-amber-900">Sign in</Link> or{' '}
+                <Link to="/register" className="font-semibold underline hover:text-amber-900">create an account</Link> to save your reservation history.
+              </span>
+            </motion.div>
+          )}
           <motion.form
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}

@@ -10,6 +10,11 @@ import Menu from './pages/Menu'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Reservation from './pages/Reservation'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import AdminDashboard from './pages/AdminDashboard'
+import AdminUsers from './pages/AdminUsers'
+import AdminReservations from './pages/AdminReservations'
 
 function App() {
   const location = useLocation()
@@ -32,6 +37,11 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/reservation" element={<Reservation />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/reservations" element={<AdminReservations />} />
         </Routes>
       </AnimatePresence>
     </Layout>
