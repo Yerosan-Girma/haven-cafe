@@ -13,11 +13,11 @@ const Footer = () => {
       { label: 'Reservation', path: '/reservation' },
     ],
     'Our Services': [
-      { label: 'Dine In', path: '#' },
-      { label: 'Take Away', path: '#' },
-      { label: 'Home Delivery', path: '#' },
-      { label: 'Catering', path: '#' },
-      { label: 'Private Events', path: '#' },
+      { label: 'Dine In', path: '/reservation' },
+      { label: 'Take Away', path: '/take-away' },
+      { label: 'Home Delivery', path: '/home-delivery' },
+      { label: 'Catering', path: '/catering' },
+      { label: 'Private Events', path: '/reservation' },
     ],
   }
 

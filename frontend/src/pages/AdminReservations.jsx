@@ -12,6 +12,7 @@ const AdminReservations = () => {
   const [error, setError] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [serviceFilter, setServiceFilter] = useState('all')
   const [selectedReservation, setSelectedReservation] = useState(null)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [showStatusModal, setShowStatusModal] = useState(false)
@@ -24,7 +25,7 @@ const AdminReservations = () => {
 
   useEffect(() => {
     filterReservations()
-  }, [searchTerm, statusFilter, reservations])
+  }, [searchTerm, statusFilter, serviceFilter, reservations])
 
   const fetchReservations = async () => {
     try {
@@ -54,6 +55,10 @@ const AdminReservations = () => {
 
     if (statusFilter !== 'all') {
       filtered = filtered.filter(res => res.status === statusFilter)
+    }
+
+    if (serviceFilter !== 'all') {
+      filtered = filtered.filter(res => res.serviceType === serviceFilter)
     }
 
     setFilteredReservations(filtered)
@@ -108,6 +113,40 @@ const AdminReservations = () => {
     }
   }
 
+  const getServiceTypeLabel = (serviceType) => {
+    switch (serviceType) {
+      case 'dine-in':
+        return 'Dine In'
+      case 'take-away':
+        return 'Take Away'
+      case 'home-delivery':
+        return 'Home Delivery'
+      case 'catering':
+        return 'Catering'
+      case 'private-events':
+        return 'Private Events'
+      default:
+        return serviceType
+    }
+  }
+
+  const getServiceTypeColor = (serviceType) => {
+    switch (serviceType) {
+      case 'dine-in':
+        return 'bg-blue-100 text-blue-700'
+      case 'take-away':
+        return 'bg-orange-100 text-orange-700'
+      case 'home-delivery':
+        return 'bg-green-100 text-green-700'
+      case 'catering':
+        return 'bg-purple-100 text-purple-700'
+      case 'private-events':
+        return 'bg-pink-100 text-pink-700'
+      default:
+        return 'bg-gray-100 text-gray-700'
+    }
+  }
+
   if (loading) {
     return (
       <div className="pt-24 pb-16">
@@ -141,7 +180,7 @@ const AdminReservations = () => {
 
         {/* Search and Filter */}
         <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative">
               <HiSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
               <input
@@ -167,6 +206,21 @@ const AdminReservations = () => {
                 <option value="no-show">No Show</option>
               </select>
             </div>
+            <div className="relative">
+              <HiFilter className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <select
+                value={serviceFilter}
+                onChange={(e) => setServiceFilter(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 appearance-none"
+              >
+                <option value="all">All Services</option>
+                <option value="dine-in">Dine In</option>
+                <option value="take-away">Take Away</option>
+                <option value="home-delivery">Home Delivery</option>
+                <option value="catering">Catering</option>
+                <option value="private-events">Private Events</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -176,6 +230,7 @@ const AdminReservations = () => {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Service</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Confirmation</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Customer</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Date & Time</th>
@@ -187,13 +242,18 @@ const AdminReservations = () => {
               <tbody className="divide-y divide-gray-200">
                 {filteredReservations.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
                       No reservations found
                     </td>
                   </tr>
                 ) : (
                   filteredReservations.map((reservation) => (
                     <tr key={reservation._id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-6 py-4">
+                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getServiceTypeColor(reservation.serviceType)}`}>
+                          {getServiceTypeLabel(reservation.serviceType)}
+                        </span>
+                      </td>
                       <td className="px-6 py-4">
                         <span className="font-mono text-sm font-medium text-amber-600">
                           {reservation.confirmationNumber}

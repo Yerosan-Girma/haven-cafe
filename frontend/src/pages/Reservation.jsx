@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext'
 const Reservation = () => {
   const { user, isAuthenticated } = useAuth()
   const [formData, setFormData] = useState({
+    serviceType: 'dine-in',
     name: '',
     email: '',
     phone: '',
@@ -18,6 +19,12 @@ const Reservation = () => {
     occasion: 'none',
     specialRequests: '',
     tablePreference: 'no-preference',
+    // Event fields
+    eventDetails: {
+      eventType: '',
+      setupRequirements: '',
+      decoration: ''
+    }
   })
 
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -146,7 +153,7 @@ const Reservation = () => {
       <div className="container-custom">
         <SectionTitle
           title="Make a Reservation"
-          subtitle="Book your table and we'll prepare something special for you"
+          subtitle="Book a table for dine-in or reserve for your private event"
         />
 
         <div className="max-w-4xl mx-auto">
@@ -182,6 +189,38 @@ const Reservation = () => {
             onSubmit={handleSubmit}
             className="bg-white rounded-3xl shadow-2xl p-8 md:p-12"
           >
+            {/* Service Type Selection */}
+            <div className="mb-8">
+              <label className="block text-sm font-medium text-gray-700 mb-4">
+                Select Service Type *
+              </label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  { value: 'dine-in', label: 'Dine In', icon: '🍽️', description: 'Reserve a table at our restaurant' },
+                  { value: 'private-events', label: 'Private Events', icon: '🎉', description: 'Book for weddings, corporate events, parties' }
+                ].map((service) => (
+                  <motion.button
+                    key={service.value}
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setFormData({ ...formData, serviceType: service.value })}
+                    className={`p-6 rounded-xl border-2 transition-all text-left ${
+                      formData.serviceType === service.value
+                        ? 'border-amber-500 bg-amber-50 text-amber-700'
+                        : 'border-gray-200 hover:border-amber-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="text-3xl">{service.icon}</div>
+                      <div className="text-lg font-semibold">{service.label}</div>
+                    </div>
+                    <div className="text-sm text-gray-600">{service.description}</div>
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Name */}
               <div>
@@ -322,24 +361,81 @@ const Reservation = () => {
                 </select>
               </div>
 
-              {/* Table Preference */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Table Preference
-                </label>
-                <select
-                  name="tablePreference"
-                  value={formData.tablePreference}
-                  onChange={handleChange}
-                  className="input-field"
-                >
-                  <option value="no-preference">No Preference</option>
-                  <option value="indoor">Indoor</option>
-                  <option value="outdoor">Outdoor</option>
-                  <option value="window">By the Window</option>
-                </select>
-              </div>
+              {/* Table Preference - Only for dine-in */}
+              {formData.serviceType === 'dine-in' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Table Preference
+                  </label>
+                  <select
+                    name="tablePreference"
+                    value={formData.tablePreference}
+                    onChange={handleChange}
+                    className="input-field"
+                  >
+                    <option value="no-preference">No Preference</option>
+                    <option value="indoor">Indoor</option>
+                    <option value="outdoor">Outdoor</option>
+                    <option value="window">By the Window</option>
+                  </select>
+                </div>
+              )}
             </div>
+
+            {/* Event Details - Only for private events */}
+            {formData.serviceType === 'private-events' && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                className="mt-8 p-6 bg-amber-50 rounded-xl"
+              >
+                <h4 className="font-semibold text-gray-800 mb-4">Event Details</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Event Type *</label>
+                    <input
+                      type="text"
+                      name="eventDetails.eventType"
+                      value={formData.eventDetails.eventType}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        eventDetails: { ...formData.eventDetails, eventType: e.target.value }
+                      })}
+                      className="input-field"
+                      placeholder="Wedding, Corporate Event, Birthday Party, etc."
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Setup Requirements</label>
+                    <textarea
+                      name="eventDetails.setupRequirements"
+                      value={formData.eventDetails.setupRequirements}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        eventDetails: { ...formData.eventDetails, setupRequirements: e.target.value }
+                      })}
+                      rows="3"
+                      className="input-field resize-none"
+                      placeholder="Audio/visual equipment, seating arrangements, etc."
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Decoration Preferences</label>
+                    <textarea
+                      name="eventDetails.decoration"
+                      value={formData.eventDetails.decoration}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        eventDetails: { ...formData.eventDetails, decoration: e.target.value }
+                      })}
+                      rows="3"
+                      className="input-field resize-none"
+                      placeholder="Floral arrangements, color scheme, theme, etc."
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
 
             {/* Special Requests */}
             <div className="mt-8">

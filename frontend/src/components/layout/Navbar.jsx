@@ -174,6 +174,13 @@ const Navbar = () => {
                           >
                             Manage Reservations
                           </Link>
+                          <Link
+                            to="/admin/orders"
+                            onClick={() => setShowAdminDropdown(false)}
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-amber-50 hover:text-amber-600 transition-colors"
+                          >
+                            Manage Orders
+                          </Link>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -288,6 +295,13 @@ const Navbar = () => {
                           className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-purple-50 transition-colors"
                         >
                           Manage Reservations
+                        </Link>
+                        <Link
+                          to="/admin/orders"
+                          onClick={() => setIsOpen(false)}
+                          className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-purple-50 transition-colors"
+                        >
+                          Manage Orders
                         </Link>
                       </>
                     )}

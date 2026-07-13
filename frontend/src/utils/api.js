@@ -42,6 +42,11 @@ export const reservationAPI = {
   getMyReservations: () => api.get('/reservations/myreservations'),
 };
 
+export const orderAPI = {
+  create: (data) => api.post('/orders', data),
+  getMyOrders: () => api.get('/orders/myorders'),
+};
+
 export const contactAPI = {
   submit: (data) => api.post('/contact', data),
 };
@@ -58,6 +63,7 @@ export const adminAPI = {
   deleteReservation: (id) => api.delete(`/admin/reservations/${id}`),
   getAllOrders: () => api.get('/admin/orders'),
   updateOrderStatus: (id, status) => api.put(`/admin/orders/${id}/status`, { status }),
+  deleteOrder: (id) => api.delete(`/admin/orders/${id}`),
 };
 
 export default api;
