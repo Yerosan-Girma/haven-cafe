@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { HiUsers, HiCalendar, HiShoppingBag, HiStar, HiClock, HiCheckCircle, HiXCircle } from 'react-icons/hi'
+import { HiUsers, HiCalendar, HiShoppingBag, HiStar, HiClock, HiCheckCircle, HiXCircle, HiRefresh } from 'react-icons/hi'
 import { Link } from 'react-router-dom'
 import { adminAPI } from '../utils/api'
 import { useAuth } from '../context/AuthContext'
@@ -14,19 +14,17 @@ const AdminDashboard = () => {
   const [potentialConflicts, setPotentialConflicts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [retryCount, setRetryCount] = useState(0)
 
-  useEffect(() => {
-    fetchDashboardData()
-  }, [])
-
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true)
+      setError('')
       const response = await adminAPI.getDashboardStats()
       if (response.data.success) {
         setStats(response.data.stats)
-        setRecentReservations(response.data.recentReservations)
-        setRecentUsers(response.data.recentUsers)
+        setRecentReservations(response.data.recentReservations || [])
+        setRecentUsers(response.data.recentUsers || [])
         setPotentialConflicts(response.data.potentialConflicts || [])
       }
     } catch (err) {
@@ -34,9 +32,18 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  const getStatusColor = (status) => {
+  useEffect(() => {
+    fetchDashboardData()
+  }, [fetchDashboardData])
+
+  const handleRetry = useCallback(() => {
+    setRetryCount(prev => prev + 1)
+    fetchDashboardData()
+  }, [fetchDashboardData])
+
+  const getStatusColor = useCallback((status) => {
     switch (status) {
       case 'confirmed':
         return 'bg-green-100 text-green-700'
@@ -49,33 +56,9 @@ const AdminDashboard = () => {
       default:
         return 'bg-gray-100 text-gray-700'
     }
-  }
+  }, [])
 
-  if (loading) {
-    return (
-      <div className="pt-24 pb-16">
-        <div className="container-custom">
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600"></div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="pt-24 pb-16">
-        <div className="container-custom">
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-600">
-            {error}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  const statCards = [
+  const statCards = useMemo(() => [
     {
       title: 'Total Users',
       value: stats?.totalUsers || 0,
@@ -118,7 +101,83 @@ const AdminDashboard = () => {
       color: 'from-emerald-500 to-teal-500',
       link: '/admin/reservations'
     }
-  ]
+  ], [stats])
+
+  if (loading) {
+    return (
+      <div className="pt-24 pb-16">
+        <div className="container-custom">
+          <SectionTitle
+            title="Admin Dashboard"
+            subtitle="Manage your cafe's users, reservations, and orders"
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="bg-white rounded-2xl p-6 shadow-lg animate-pulse">
+                <div className="flex items-center justify-between">
+                  <div className="flex-1">
+                    <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                    <div className="h-8 bg-gray-200 rounded w-16"></div>
+                  </div>
+                  <div className="w-14 h-14 bg-gray-200 rounded-xl"></div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="bg-white rounded-2xl p-6 shadow-lg animate-pulse">
+              <div className="h-6 bg-gray-200 rounded w-32 mb-6"></div>
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl mb-4">
+                  <div className="flex-1">
+                    <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                    <div className="h-3 bg-gray-200 rounded w-32"></div>
+                  </div>
+                  <div className="w-16 h-6 bg-gray-200 rounded-full"></div>
+                </div>
+              ))}
+            </div>
+            <div className="bg-white rounded-2xl p-6 shadow-lg animate-pulse">
+              <div className="h-6 bg-gray-200 rounded w-32 mb-6"></div>
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl mb-4">
+                  <div className="flex-1">
+                    <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                    <div className="h-3 bg-gray-200 rounded w-32"></div>
+                  </div>
+                  <div className="w-16 h-6 bg-gray-200 rounded-full"></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="pt-24 pb-16">
+        <div className="container-custom">
+          <SectionTitle
+            title="Admin Dashboard"
+            subtitle="Manage your cafe's users, reservations, and orders"
+          />
+          <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+            <HiXCircle className="text-5xl text-red-500 mx-auto mb-4" />
+            <p className="text-red-600 mb-4">{error}</p>
+            <button
+              onClick={handleRetry}
+              className="px-6 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center gap-2 mx-auto"
+            >
+              <HiRefresh />
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <motion.div
@@ -159,7 +218,7 @@ const AdminDashboard = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
+                  transition={{ delay: index * 0.05 }}
                   whileHover={{ scale: 1.02 }}
                   className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all cursor-pointer"
                 >
@@ -184,7 +243,7 @@ const AdminDashboard = () => {
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
+            transition={{ delay: 0.2 }}
             className="bg-white rounded-2xl p-6 shadow-lg"
           >
             <div className="flex items-center justify-between mb-6">
@@ -197,7 +256,7 @@ const AdminDashboard = () => {
               {recentReservations.length === 0 ? (
                 <p className="text-gray-500 text-center py-8">No reservations yet</p>
               ) : (
-                recentReservations.map((reservation) => (
+                recentReservations.slice(0, 5).map((reservation) => (
                   <div key={reservation._id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                     <div className="flex-1">
                       <p className="font-medium text-gray-800">{reservation.name}</p>
@@ -219,7 +278,7 @@ const AdminDashboard = () => {
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
+            transition={{ delay: 0.3 }}
             className="bg-white rounded-2xl p-6 shadow-lg"
           >
             <div className="flex items-center justify-between mb-6">
@@ -232,7 +291,7 @@ const AdminDashboard = () => {
               {recentUsers.length === 0 ? (
                 <p className="text-gray-500 text-center py-8">No users yet</p>
               ) : (
-                recentUsers.map((user) => (
+                recentUsers.slice(0, 5).map((user) => (
                   <div key={user._id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                     <div className="flex-1">
                       <p className="font-medium text-gray-800">{user.name}</p>
@@ -256,4 +315,4 @@ const AdminDashboard = () => {
   )
 }
 
-export default AdminDashboard
+export default React.memo(AdminDashboard)

@@ -1,5 +1,6 @@
 import React from 'react'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import SectionTitle from '../common/SectionTitle'
 import Button from '../common/Button'
 import { FaLeaf, FaHeart, FaStar, FaUsers } from 'react-icons/fa'
@@ -135,9 +136,11 @@ const About = () => {
             </motion.div>
 
             <motion.div variants={itemVariants}>
-              <Button variant="primary" size="lg" className="mt-6">
-                Learn More About Us
-              </Button>
+              <Link to="/about">
+                <Button variant="primary" size="lg" className="mt-6">
+                  Learn More About Us
+                </Button>
+              </Link>
             </motion.div>
           </motion.div>
         </div>

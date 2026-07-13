@@ -1,6 +1,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import Hero from '../components/home/Hero'
+import Services from '../components/home/Services'
 import FeaturedMenu from '../components/home/FeaturedMenu'
 import About from '../components/home/About'
 import SpecialOffers from '../components/home/SpecialOffers'
@@ -22,6 +23,7 @@ const Home = () => {
       transition={{ duration: 0.5 }}
     >
       <Hero />
+      <Services />
       <FeaturedMenu />
       <About />
       <SpecialOffers />

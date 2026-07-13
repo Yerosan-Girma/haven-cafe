@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext'
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(true)
   const [showAdminDropdown, setShowAdminDropdown] = useState(false)
   const { cart } = useAppContext()
   const { user, isAuthenticated, logout } = useAuth()
@@ -18,7 +18,7 @@ const Navbar = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
+      setIsScrolled(window.scrollY > 0)
     }
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
@@ -29,7 +29,14 @@ const Navbar = () => {
     { path: '/menu', label: 'Menu' },
     { path: '/about', label: 'About' },
     { path: '/contact', label: 'Contact' },
-    { path: '/reservation', label: 'Reservation' },
+  ]
+
+  const serviceLinks = [
+    { path: '/reservation', label: 'Dine In' },
+    { path: '/take-away', label: 'Take Away' },
+    { path: '/home-delivery', label: 'Home Delivery' },
+    { path: '/catering', label: 'Catering' },
+    { path: '/reservation', label: 'Private Events' },
   ]
 
   const handleLogout = () => {
@@ -104,7 +111,28 @@ const Navbar = () => {
                 )}
               </Link>
             ))}
-            
+
+            {/* Services Link */}
+            <Link
+              to="/services"
+              className="relative px-4 py-2 ml-2"
+            >
+              <span className={`relative z-10 text-sm font-medium transition-colors duration-300 ${
+                location.pathname === '/services'
+                  ? 'text-amber-600'
+                  : textColor
+              }`}>
+                Services
+              </span>
+              {location.pathname === '/services' && (
+                <motion.div
+                  layoutId="activeNav"
+                  className="absolute inset-0 bg-amber-100/50 rounded-lg"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+            </Link>
+
             {/* Cart Button */}
             <motion.button
               whileHover={{ scale: 1.1 }}
@@ -262,6 +290,19 @@ const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
+
+              {/* Mobile Services Link */}
+              <Link
+                to="/services"
+                onClick={() => setIsOpen(false)}
+                className={`block px-4 py-3 rounded-lg transition-colors ${
+                  location.pathname === '/services'
+                    ? 'bg-amber-100 text-amber-600'
+                    : 'text-gray-700 hover:bg-amber-50'
+                }`}
+              >
+                Services
+              </Link>
 
               {/* Mobile Auth */}
               <div className="pt-2 border-t border-gray-100">

@@ -10,14 +10,14 @@ const Footer = () => {
       { label: 'Menu', path: '/menu' },
       { label: 'About Us', path: '/about' },
       { label: 'Contact', path: '/contact' },
-      { label: 'Reservation', path: '/reservation' },
+      { label: 'Services', path: '/services' },
     ],
     'Our Services': [
+      { label: 'View All Services', path: '/services' },
       { label: 'Dine In', path: '/reservation' },
       { label: 'Take Away', path: '/take-away' },
       { label: 'Home Delivery', path: '/home-delivery' },
       { label: 'Catering', path: '/catering' },
-      { label: 'Private Events', path: '/reservation' },
     ],
   }
 

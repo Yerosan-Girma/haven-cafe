@@ -39,10 +39,10 @@ export const AppProvider = ({ children }) => {
   // Add to cart
   const addToCart = (item) => {
     setCart(prevCart => {
-      const existingItem = prevCart.find(cartItem => cartItem._id === item._id)
+      const existingItem = prevCart.find(cartItem => cartItem.id === item.id)
       if (existingItem) {
         return prevCart.map(cartItem =>
-          cartItem._id === item._id
+          cartItem.id === item.id
             ? { ...cartItem, quantity: cartItem.quantity + 1 }
             : cartItem
         )
@@ -53,7 +53,20 @@ export const AppProvider = ({ children }) => {
 
   // Remove from cart
   const removeFromCart = (itemId) => {
-    setCart(prevCart => prevCart.filter(item => item._id !== itemId))
+    setCart(prevCart => prevCart.filter(item => item.id !== itemId))
+  }
+
+  // Update quantity
+  const updateQuantity = (itemId, quantity) => {
+    if (quantity <= 0) {
+      removeFromCart(itemId)
+      return
+    }
+    setCart(prevCart =>
+      prevCart.map(item =>
+        item.id === itemId ? { ...item, quantity } : item
+      )
+    )
   }
 
   useEffect(() => {
@@ -68,6 +81,7 @@ export const AppProvider = ({ children }) => {
     cart,
     addToCart,
     removeFromCart,
+    updateQuantity,
     fetchMenuItems,
     fetchFeaturedItems
   }
