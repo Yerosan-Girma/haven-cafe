@@ -46,7 +46,11 @@ const Register = () => {
         navigate('/')
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.')
+      if (!err.response) {
+        setError('Network Error: Cannot connect to server. Check Vercel/Render URLs.')
+      } else {
+        setError(err.response?.data?.message || 'Registration failed. Please try again.')
+      }
     } finally {
       setIsLoading(false)
     }

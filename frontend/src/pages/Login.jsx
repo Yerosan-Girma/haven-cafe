@@ -29,7 +29,11 @@ const Login = () => {
         navigate('/')
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.')
+      if (!err.response) {
+        setError('Network Error: Cannot connect to server. Check Vercel/Render URLs.')
+      } else {
+        setError(err.response?.data?.message || 'Login failed. Please check your credentials.')
+      }
     } finally {
       setIsLoading(false)
     }
