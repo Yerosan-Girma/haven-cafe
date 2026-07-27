@@ -11,7 +11,7 @@ export const AppProvider = ({ children }) => {
   const [featuredItems, setFeaturedItems] = useState([])
   const [cart, setCart] = useState([])
 
-  const API_URL = 'http://localhost:5000/api'
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
   // Fetch menu items
   const fetchMenuItems = async () => {
