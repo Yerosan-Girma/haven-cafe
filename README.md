@@ -27,6 +27,10 @@ The [menu page](frontend/src/pages/Menu.jsx) currently defines its own sample it
 | Images and email | Multer, Cloudinary, Nodemailer |
 | Hosting | Vercel for the frontend, Render for the API |
 
+## Database design
+
+See the [MongoDB database guide](docs/DATABASE.md) for the six collections, their relationships, indexes, database selection and integration test findings.
+
 ## Run locally
 
 Use Node.js 22 or 24, npm, Git and a local MongoDB instance or MongoDB Atlas cluster. Use a separate development database.
