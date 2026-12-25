@@ -1,0 +1,182 @@
+[
+  {
+    "name": "Classic Espresso",
+    "description": "Rich and bold single-origin espresso shot",
+    "price": 3.5,
+    "category": "coffee",
+    "image": "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=500",
+    "isFeatured": true
+  },
+  {
+    "name": "Matcha Latte",
+    "description": "Premium Japanese matcha with steamed milk",
+    "price": 5.5,
+    "category": "tea",
+    "image": "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Croissant",
+    "description": "Buttery, flaky French croissant",
+    "price": 3,
+    "category": "pastries",
+    "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500",
+    "isFeatured": true
+  },
+  {
+    "name": "Club Sandwich",
+    "description": "Triple-decker with turkey, bacon & veggies",
+    "price": 12,
+    "category": "sandwiches",
+    "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Tiramisu",
+    "description": "Classic Italian coffee-flavored dessert",
+    "price": 8,
+    "category": "desserts",
+    "image": "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500",
+    "isFeatured": true
+  },
+  {
+    "name": "Cappuccino",
+    "description": "Espresso with steamed milk foam",
+    "price": 4.5,
+    "category": "coffee",
+    "image": "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Green Tea",
+    "description": "Premium loose-leaf green tea",
+    "price": 3.5,
+    "category": "tea",
+    "image": "https://images.unsplash.com/photo-1556881286-fc6915169721?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Blueberry Scone",
+    "description": "Fresh-baked scone with real blueberries",
+    "price": 3.5,
+    "category": "pastries",
+    "image": "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Grilled Cheese",
+    "description": "Melted cheddar on sourdough bread",
+    "price": 8.5,
+    "category": "sandwiches",
+    "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Chocolate Cake",
+    "description": "Rich chocolate layer cake",
+    "price": 7,
+    "category": "desserts",
+    "image": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
+    "isFeatured": true
+  },
+  {
+    "name": "Americano",
+    "description": "Espresso with hot water",
+    "price": 3,
+    "category": "coffee",
+    "image": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Earl Grey Tea",
+    "description": "Classic bergamot-infused black tea",
+    "price": 3,
+    "category": "tea",
+    "image": "https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Cinnamon Roll",
+    "description": "Warm roll with cream cheese frosting",
+    "price": 4,
+    "category": "pastries",
+    "image": "https://images.unsplash.com/photo-1609127102567-8a9a21dc27d8?w=500",
+    "isFeatured": true
+  },
+  {
+    "name": "Turkey Panini",
+    "description": "Pressed turkey with cheese and pesto",
+    "price": 10,
+    "category": "sandwiches",
+    "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Cheesecake",
+    "description": "New York style cheesecake",
+    "price": 7.5,
+    "category": "desserts",
+    "image": "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500",
+    "isFeatured": true
+  },
+  {
+    "name": "Latte",
+    "description": "Espresso with steamed milk",
+    "price": 4,
+    "category": "coffee",
+    "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Chai Latte",
+    "description": "Spiced chai with steamed milk",
+    "price": 4.5,
+    "category": "tea",
+    "image": "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Bagel",
+    "description": "Toasted bagel with cream cheese",
+    "price": 3.5,
+    "category": "pastries",
+    "image": "https://images.unsplash.com/photo-1623341214825-9f4f963727da?w=500",
+    "isFeatured": false
+  },
+  {
+    "name": "Signature Latte",
+    "description": "Our famous latte with house-made vanilla syrup",
+    "price": 4.5,
+    "image": "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=500",
+    "isVegetarian": true,
+    "category": "coffee",
+    "isFeatured": true
+  },
+  {
+    "name": "Avocado Toast",
+    "description": "Sourdough with fresh avocado and microgreens",
+    "price": 12,
+    "image": "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=500",
+    "isVegetarian": true,
+    "category": "sandwiches",
+    "isFeatured": true
+  },
+  {
+    "name": "Blueberry Muffin",
+    "description": "Freshly baked with wild blueberries",
+    "price": 4,
+    "image": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500",
+    "isVegetarian": true,
+    "category": "pastries",
+    "isFeatured": true
+  },
+  {
+    "name": "Cold Brew",
+    "description": "12-hour steeped smooth cold brew coffee",
+    "price": 3.5,
+    "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500",
+    "isVegetarian": true,
+    "category": "coffee",
+    "isFeatured": true
+  }
+]

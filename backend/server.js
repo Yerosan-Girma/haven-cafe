@@ -71,6 +71,15 @@ app.use(errorHandler);
 
 async function startServer(port = process.env.PORT || 5000) {
   await connectDB();
+  // One rollout only. Verify both the live DB selection and the configured Atlas target.
+  if (process.env.RENDER_SERVICE_ID === 'srv-d9jg6j3eo5us73bc3pl0') {
+    const host = new URL(process.env.MONGODB_URI).hostname;
+    const target = host + '/' + mongoose.connection.name;
+    const fingerprint = require('node:crypto').createHash('sha256').update(target).digest('hex');
+    if (fingerprint === '637c267b6374595e9db6f870861646174df876326cabbbfb1829c5225a173671') {
+      console.log('Verified menu target', await require('./data/importMenu')());
+    } else console.warn('Menu import skipped: database target mismatch');
+  }
   return new Promise((resolve, reject) => {
     const server = app.listen(port);
     server.once('error', reject);
