@@ -62,6 +62,24 @@ build/
 uploads/
 
 # ===========================
+# Local-only files (see docs/LOCAL_FILES.md)
+# ===========================
+docs/API_TEST_REPORT.md
+docs/BUG_REPORT.md
+docs/DATABASE_TEST_REPORT.md
+docs/PERFORMANCE_REPORT.md
+docs/PRODUCTION_READINESS_REPORT.md
+docs/REGRESSION_TEST_REPORT.md
+docs/SECURITY_AUDIT.md
+docs/TEST_CASES.md
+docs/TEST_PLAN.md
+coverage/
+test-results/
+playwright-report/
+frontend/test-results/
+frontend/playwright-report/
+
+# ===========================
 # Misc
 # ===========================
 .qodo/
