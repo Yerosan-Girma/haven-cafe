@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { HiShoppingBag, HiCalendar, HiClock, HiUserGroup, HiCheckCircle } from 'react-icons/hi'
 import SectionTitle from '../components/common/SectionTitle'
@@ -17,7 +17,7 @@ const Catering = () => {
     menuType: '',
     budget: '',
     dietaryRestrictions: '',
-    specialRequests: ''
+    specialRequests: '',
   })
 
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -25,14 +25,13 @@ const Catering = () => {
   const [error, setError] = useState('')
   const [confirmationNumber, setConfirmationNumber] = useState('')
 
-  // Auto-fill form with logged in user's data
-  React.useEffect(() => {
+  useEffect(() => {
     if (user) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        name: user.name || '',
-        email: user.email || '',
-        phone: user.phone || '',
+        name: prev.name || user.name || '',
+        email: prev.email || user.email || '',
+        phone: prev.phone || user.phone || '',
       }))
     }
   }, [user])
@@ -42,29 +41,46 @@ const Catering = () => {
     setIsSubmitting(true)
     setError('')
 
-    // Validate form data
-    if (!formData.name || !formData.email || !formData.phone || !formData.date || 
-        !formData.time || !formData.guests || !formData.menuType) {
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.date ||
+      !formData.time ||
+      !formData.guests ||
+      !formData.menuType
+    ) {
       setError('Please fill in all required fields')
       setIsSubmitting(false)
       return
     }
 
+    const todayIso = new Date().toISOString().slice(0, 10)
+    if (formData.date < todayIso) {
+      setError('Event date cannot be in the past')
+      setIsSubmitting(false)
+      return
+    }
+
     try {
+      const cateringDetails = {
+        menuType: formData.menuType,
+        dietaryRestrictions: formData.dietaryRestrictions,
+      }
+      if (formData.budget !== '') {
+        cateringDetails.budget = Number(formData.budget)
+      }
+
       const reservationData = {
         serviceType: 'catering',
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
         date: formData.date,
         time: formData.time,
-        guests: formData.guests,
-        cateringDetails: {
-          menuType: formData.menuType,
-          budget: formData.budget,
-          dietaryRestrictions: formData.dietaryRestrictions
-        },
-        specialRequests: formData.specialRequests
+        guests: Number(formData.guests),
+        cateringDetails,
+        specialRequests: formData.specialRequests,
       }
 
       const response = await reservationAPI.create(reservationData)
@@ -73,17 +89,19 @@ const Catering = () => {
         setIsSubmitted(true)
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to submit catering request. Please try again.')
+      const msg = err.response?.data?.message
+      setError(Array.isArray(msg) ? msg.join(', ') : msg || 'Failed to submit catering request. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
   }
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }))
+    setError('')
   }
 
   if (isSubmitted) {
@@ -91,39 +109,33 @@ const Catering = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="pt-24 pb-16 min-h-screen flex items-center justify-center"
+        className="pt-28 pb-16 min-h-screen flex items-center justify-center"
       >
         <motion.div
-          initial={{ scale: 0 }}
+          initial={{ scale: 0.9 }}
           animate={{ scale: 1 }}
-          transition={{ type: "spring", stiffness: 200, damping: 20 }}
-          className="text-center bg-white rounded-3xl p-12 shadow-2xl max-w-md mx-4"
+          className="text-center bg-white rounded-3xl p-10 shadow-2xl max-w-md mx-4"
         >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1 }}
-            className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6"
-          >
+          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <HiCheckCircle className="text-5xl text-green-500" />
-          </motion.div>
-          <h2 className="text-2xl font-heading font-bold text-gray-800 mb-4">
+          </div>
+          <h1 className="text-2xl font-heading font-bold text-gray-800 mb-4">
             Catering Request Submitted!
-          </h2>
+          </h1>
           <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6">
-            <p className="text-sm text-gray-600 mb-2">Confirmation Number:</p>
-            <p className="text-xl font-bold text-amber-600">{confirmationNumber}</p>
+            <p className="text-sm text-gray-600 mb-1">Confirmation Number:</p>
+            <p className="text-xl font-mono font-bold text-amber-600">{confirmationNumber}</p>
           </div>
           <p className="text-gray-600 mb-6">
-            Your catering request has been submitted. We'll contact you shortly to discuss details and finalize your order.
+            Your catering request has been submitted. We&apos;ll contact you shortly to discuss details and finalize your order.
           </p>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <button
+            type="button"
             onClick={() => setIsSubmitted(false)}
-            className="px-8 py-3 bg-amber-600 text-white rounded-full font-semibold hover:shadow-lg transition-all"
+            className="px-8 py-3 bg-amber-600 text-white rounded-full font-semibold hover:bg-amber-700 transition-all"
           >
             Submit Another Request
-          </motion.button>
+          </button>
         </motion.div>
       </motion.div>
     )
@@ -134,49 +146,34 @@ const Catering = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pt-24 pb-16"
+      className="pt-28 pb-16"
     >
-      <div className="container-custom">
+      <div className="container-custom px-4">
         <SectionTitle
+          as="h1"
           title="Catering Services"
           subtitle="Let us bring our delicious food to your special event"
         />
 
         <div className="max-w-4xl mx-auto">
-          {/* Auth status banner */}
           {isAuthenticated ? (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3 text-green-700"
-            >
+            <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3 text-green-700">
               <HiCheckCircle className="text-xl flex-shrink-0" />
               <span className="text-sm">
-                You're signed in as <strong>{user?.name}</strong>.
+                You&apos;re signed in as <strong>{user?.name}</strong>.
               </span>
-            </motion.div>
+            </div>
           ) : (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-3 text-amber-700"
-            >
+            <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-3 text-amber-700">
               <HiShoppingBag className="text-xl flex-shrink-0" />
               <span className="text-sm">
                 Sign in to track your catering requests and save your information.
               </span>
-            </motion.div>
+            </div>
           )}
 
-          <motion.form
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            onSubmit={handleSubmit}
-            className="bg-white rounded-3xl shadow-2xl p-8 md:p-12"
-          >
+          <form onSubmit={handleSubmit} className="bg-white rounded-3xl shadow-2xl p-8 md:p-12">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Name */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Your Name *
@@ -192,7 +189,6 @@ const Catering = () => {
                 />
               </div>
 
-              {/* Email */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Email Address *
@@ -208,7 +204,6 @@ const Catering = () => {
                 />
               </div>
 
-              {/* Phone */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Phone Number *
@@ -224,7 +219,6 @@ const Catering = () => {
                 />
               </div>
 
-              {/* Guests */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Number of Guests *
@@ -245,7 +239,6 @@ const Catering = () => {
                 </div>
               </div>
 
-              {/* Date */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Event Date *
@@ -255,6 +248,7 @@ const Catering = () => {
                   <input
                     type="date"
                     name="date"
+                    min={new Date().toISOString().slice(0, 10)}
                     value={formData.date}
                     onChange={handleChange}
                     required
@@ -263,7 +257,6 @@ const Catering = () => {
                 </div>
               </div>
 
-              {/* Time */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Event Time *
@@ -282,7 +275,6 @@ const Catering = () => {
               </div>
             </div>
 
-            {/* Menu Type */}
             <div className="mt-8">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Menu Type *
@@ -303,7 +295,6 @@ const Catering = () => {
               </select>
             </div>
 
-            {/* Budget */}
             <div className="mt-8">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Budget Range (Optional)
@@ -311,6 +302,7 @@ const Catering = () => {
               <input
                 type="number"
                 name="budget"
+                min="0"
                 value={formData.budget}
                 onChange={handleChange}
                 className="input-field"
@@ -318,7 +310,6 @@ const Catering = () => {
               />
             </div>
 
-            {/* Dietary Restrictions */}
             <div className="mt-8">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Dietary Restrictions
@@ -333,7 +324,6 @@ const Catering = () => {
               />
             </div>
 
-            {/* Special Requests */}
             <div className="mt-8">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Special Requests
@@ -348,24 +338,21 @@ const Catering = () => {
               />
             </div>
 
-            {/* Submit */}
-            <motion.div className="mt-8">
+            <div className="mt-8">
               {error && (
-                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600">
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
                   {error}
                 </div>
               )}
-              <motion.button
+              <button
                 type="submit"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
                 disabled={isSubmitting}
                 className="w-full py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl font-semibold text-lg hover:shadow-lg hover:shadow-amber-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Catering Request'}
-              </motion.button>
-            </motion.div>
-          </motion.form>
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </motion.div>

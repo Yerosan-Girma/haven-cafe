@@ -38,37 +38,63 @@ const reviewSchema = new mongoose.Schema({
 // Prevent user from submitting more than one review per menu item
 reviewSchema.index({ menuItem: 1, user: 1 }, { unique: true });
 
-// Static method to get avg rating and save
+// Static method to calculate and persist average rating + review count on MenuItem
 reviewSchema.statics.getAverageRating = async function(menuItemId) {
+  if (!menuItemId) return;
+
+  const id = typeof menuItemId === 'string'
+    ? new mongoose.Types.ObjectId(menuItemId)
+    : menuItemId;
+
   const obj = await this.aggregate([
     {
-      $match: { menuItem: menuItemId }
+      $match: { menuItem: id, isApproved: true }
     },
     {
       $group: {
         _id: '$menuItem',
-        averageRating: { $avg: '$rating' }
+        averageRating: { $avg: '$rating' },
+        numReviews: { $sum: 1 }
       }
     }
   ]);
 
+  const rating = obj[0] ? Math.round(obj[0].averageRating * 10) / 10 : 0;
+  const numReviews = obj[0] ? obj[0].numReviews : 0;
+
   try {
-    await this.model('MenuItem').findByIdAndUpdate(menuItemId, {
-      averageRating: obj[0] ? obj[0].averageRating : 0
+    await this.model('MenuItem').findByIdAndUpdate(id, {
+      rating,
+      numReviews
     });
   } catch (err) {
-    console.error(err);
+    console.error('Failed to update menu item rating:', err);
   }
 };
 
-// Call getAverageRating after save
-reviewSchema.post('save', function() {
-  this.constructor.getAverageRating(this.menuItem);
+// Recalculate rating and numReviews after save, update, or deletion
+reviewSchema.post('save', async function(doc) {
+  if (doc) {
+    await doc.constructor.getAverageRating(doc.menuItem);
+  }
 });
 
-// Call getAverageRating after remove
-reviewSchema.post('deleteOne', { document: true }, function() {
-  this.constructor.getAverageRating(this.menuItem);
+reviewSchema.post('findOneAndUpdate', async function(doc) {
+  if (doc) {
+    await doc.constructor.getAverageRating(doc.menuItem);
+  }
+});
+
+reviewSchema.post('deleteOne', { document: true, query: false }, async function(doc) {
+  if (doc) {
+    await doc.constructor.getAverageRating(doc.menuItem);
+  }
+});
+
+reviewSchema.post('findOneAndDelete', async function(doc) {
+  if (doc) {
+    await doc.constructor.getAverageRating(doc.menuItem);
+  }
 });
 
 module.exports = mongoose.model('Review', reviewSchema);

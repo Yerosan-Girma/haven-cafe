@@ -12,6 +12,7 @@ const {
   getDashboardStats,
   getAllOrders,
   updateOrderStatus,
+  acknowledgeOrder,
   deleteOrder
 } = require('../controllers/adminController');
 const { protect, authorize } = require('../middleware/authMiddleware');
@@ -37,6 +38,7 @@ router.delete('/reservations/:id', deleteReservation);
 
 // Order management
 router.get('/orders', getAllOrders);
+router.put('/orders/:id/acknowledge', acknowledgeOrder);
 router.put('/orders/:id/status', updateOrderStatus);
 router.delete('/orders/:id', deleteOrder);
 

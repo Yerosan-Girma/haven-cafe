@@ -4,7 +4,7 @@
 
 ## Choosing a database
 
-One MongoDB database with six collections covers the current café workflows. A cluster hosts databases. Each database contains collections, and each collection contains documents. A collection name alone cannot tell the application which cluster or database to use.
+One MongoDB database with six domain collections (plus an atomic `counters` collection for sequence generation) covers the current café workflows. A cluster hosts databases. Each database contains collections, and each collection contains documents. A collection name alone cannot tell the application which cluster or database to use.
 
 For example, the local development URI `mongodb://127.0.0.1:27017/haven_cafe_dev` selects the database `haven_cafe_dev`. The backend reads the whole URI from `MONGODB_URI`. Keep the Atlas connection string private.
 
@@ -22,6 +22,7 @@ These names and indexes were verified in an isolated MongoDB database initialize
 | [reservations](../backend/models/Reservation.js) | A booking request | Optional user reference, guest contact details, date, time, party size and status | Unique confirmation number |
 | [reviews](../backend/models/Review.js) | One user's review of an item | User and menu item references, rating and comment | Unique pair of menu item and user |
 | [contacts](../backend/models/Contact.js) | A message from the contact form | Sender details, message, reply and status | None beyond the primary key |
+| [counters](../backend/models/Counter.js) | Atomic sequence counters (`orderNumber`, `reservationConfirmation`) | Counter name (`_id`) and monotonic `seq` integer | Primary key `_id` |
 
 ### Relationships
 
@@ -52,7 +53,7 @@ db.reservations.getIndexes()
 db.reviews.getIndexes()
 ```
 
-Compare the menu count with [GET /api/menu](https://haven-cafe.onrender.com/api/menu). That endpoint returns a page of items. The visible menu currently uses sample data in [Menu.jsx](../frontend/src/pages/Menu.jsx). Seeing products in the browser does not establish that MongoDB contains them. Verify the target database before importing any catalog. Avoid resetting the database or inserting duplicate sample records.
+Compare the menu count with [GET /api/menu](https://haven-cafe.onrender.com/api/menu). On startup against a live database with an empty catalog, the API seeds the initial catalog idempotently from [menu.json](../backend/data/menu.json) via [importMenu.js](../backend/data/importMenu.js). The [Menu.jsx](../frontend/src/pages/Menu.jsx) page fetches items directly from the API and uses MongoDB ObjectIds throughout the cart and checkout.
 
 ## Integration findings and repair order
 

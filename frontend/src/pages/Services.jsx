@@ -95,6 +95,7 @@ const Services = () => {
     >
       <div className="container-custom">
         <SectionTitle
+          as="h1"
           title="Our Services"
           subtitle="Choose from our wide range of services to suit your needs"
         />

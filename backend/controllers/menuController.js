@@ -1,81 +1,85 @@
+const mongoose = require('mongoose');
 const MenuItem = require('../models/MenuItem');
+const Review = require('../models/Review');
+
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const ALLOWED_SORT_FIELDS = new Set(['createdAt', '-createdAt', 'price', '-price', 'rating', '-rating', 'name', '-name']);
+const ALLOWED_CATEGORIES = new Set(['coffee', 'tea', 'espresso', 'pastries', 'sandwiches', 'desserts', 'beverages', 'specials']);
 
 // @desc    Get all menu items
 // @route   GET /api/menu
 // @access  Public
 exports.getMenuItems = async (req, res) => {
   try {
-    // Copy req.query
-    const reqQuery = { ...req.query };
+    const filter = {};
 
-    // Fields to exclude
-    const removeFields = ['select', 'sort', 'page', 'limit', 'search'];
-
-    // Loop over removeFields and delete them from reqQuery
-    removeFields.forEach(param => delete reqQuery[param]);
-
-    // Create query string
-    let queryStr = JSON.stringify(reqQuery);
-
-    // Create operators ($gt, $gte, etc)
-    queryStr = queryStr.replace(/\b(gt|gte|lt|lte|in)\b/g, match => `$${match}`);
-
-    // Finding resource
-    let query = MenuItem.find(JSON.parse(queryStr));
-
-    // Search functionality
-    if (req.query.search) {
-      query = MenuItem.find({
-        $text: { $search: req.query.search }
-      });
+    if (typeof req.query.category === 'string' && ALLOWED_CATEGORIES.has(req.query.category)) {
+      filter.category = req.query.category;
+    }
+    if (typeof req.query.subcategory === 'string' && req.query.subcategory.trim()) {
+      filter.subcategory = req.query.subcategory.trim();
+    }
+    for (const boolField of ['isAvailable', 'isFeatured', 'isVegetarian', 'isVegan', 'isGlutenFree']) {
+      if (req.query[boolField] === 'true') filter[boolField] = true;
+      else if (req.query[boolField] === 'false') filter[boolField] = false;
     }
 
-    // Select Fields
-    if (req.query.select) {
-      const fields = req.query.select.split(',').join(' ');
-      query = query.select(fields);
+    const minPrice = req.query.minPrice !== undefined ? Number(req.query.minPrice) : null;
+    const maxPrice = req.query.maxPrice !== undefined ? Number(req.query.maxPrice) : null;
+    if ((minPrice !== null && !Number.isNaN(minPrice)) || (maxPrice !== null && !Number.isNaN(maxPrice))) {
+      filter.price = {};
+      if (minPrice !== null && !Number.isNaN(minPrice)) filter.price.$gte = minPrice;
+      if (maxPrice !== null && !Number.isNaN(maxPrice)) filter.price.$lte = maxPrice;
     }
 
-    // Sort
-    if (req.query.sort) {
-      const sortBy = req.query.sort.split(',').join(' ');
-      query = query.sort(sortBy);
-    } else {
-      query = query.sort('-createdAt');
+    if (typeof req.query.search === 'string' && req.query.search.trim()) {
+      const regex = new RegExp(escapeRegex(req.query.search.trim().slice(0, 80)), 'i');
+      filter.$or = [
+        { name: regex },
+        { description: regex },
+        { category: regex },
+        { tags: regex }
+      ];
     }
 
-    // Pagination
+    let query = MenuItem.find(filter);
+
+    if (typeof req.query.select === 'string' && req.query.select.trim()) {
+      const safeFields = req.query.select
+        .split(',')
+        .map(f => f.trim())
+        .filter(f => /^[a-zA-Z0-9_]+$/.test(f))
+        .join(' ');
+      if (safeFields) query = query.select(safeFields);
+    }
+
+    const sortBy = typeof req.query.sort === 'string' && ALLOWED_SORT_FIELDS.has(req.query.sort.trim())
+      ? req.query.sort.trim()
+      : '-createdAt';
+    query = query.sort(sortBy);
+
     const page = parseInt(req.query.page, 10) || 1;
-    const limit = parseInt(req.query.limit, 10) || 25;
+    const limit = parseInt(req.query.limit, 10) || 50;
     const startIndex = (page - 1) * limit;
     const endIndex = page * limit;
-    const total = await MenuItem.countDocuments();
+    const total = await MenuItem.countDocuments(filter);
 
     query = query.skip(startIndex).limit(limit);
+    const menuItems = await query;
 
-    // Executing query
-    const menuItems = await query.populate('category');
-
-    // Pagination result
     const pagination = {};
-
     if (endIndex < total) {
-      pagination.next = {
-        page: page + 1,
-        limit
-      };
+      pagination.next = { page: page + 1, limit };
     }
-
     if (startIndex > 0) {
-      pagination.prev = {
-        page: page - 1,
-        limit
-      };
+      pagination.prev = { page: page - 1, limit };
     }
 
     res.json({
       success: true,
       count: menuItems.length,
+      total,
       pagination,
       data: menuItems
     });
@@ -93,8 +97,14 @@ exports.getMenuItems = async (req, res) => {
 // @access  Public
 exports.getMenuItem = async (req, res) => {
   try {
-    const menuItem = await MenuItem.findById(req.params.id);
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Menu item not found'
+      });
+    }
 
+    const menuItem = await MenuItem.findById(req.params.id);
     if (!menuItem) {
       return res.status(404).json({
         success: false,
@@ -108,12 +118,6 @@ exports.getMenuItem = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    if (error.kind === 'ObjectId') {
-      return res.status(404).json({
-        success: false,
-        message: 'Menu item not found'
-      });
-    }
     res.status(500).json({
       success: false,
       message: 'Server Error'
@@ -123,13 +127,11 @@ exports.getMenuItem = async (req, res) => {
 
 // @desc    Create menu item
 // @route   POST /api/menu
-// @access  Private/Admin
+// @access  Private/Admin/Staff
 exports.createMenuItem = async (req, res) => {
   try {
-    // Add user to req.body
-    req.body.createdBy = req.user.id;
-
-    const menuItem = await MenuItem.create(req.body);
+    const payload = { ...req.body, createdBy: req.user.id };
+    const menuItem = await MenuItem.create(payload);
 
     res.status(201).json({
       success: true,
@@ -137,6 +139,13 @@ exports.createMenuItem = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(val => val.message);
+      return res.status(400).json({
+        success: false,
+        message: messages.join(', ')
+      });
+    }
     res.status(500).json({
       success: false,
       message: 'Server Error'
@@ -146,11 +155,17 @@ exports.createMenuItem = async (req, res) => {
 
 // @desc    Update menu item
 // @route   PUT /api/menu/:id
-// @access  Private/Admin
+// @access  Private/Admin/Staff
 exports.updateMenuItem = async (req, res) => {
   try {
-    let menuItem = await MenuItem.findById(req.params.id);
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Menu item not found'
+      });
+    }
 
+    let menuItem = await MenuItem.findById(req.params.id);
     if (!menuItem) {
       return res.status(404).json({
         success: false,
@@ -169,6 +184,13 @@ exports.updateMenuItem = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(val => val.message);
+      return res.status(400).json({
+        success: false,
+        message: messages.join(', ')
+      });
+    }
     res.status(500).json({
       success: false,
       message: 'Server Error'
@@ -181,8 +203,14 @@ exports.updateMenuItem = async (req, res) => {
 // @access  Private/Admin
 exports.deleteMenuItem = async (req, res) => {
   try {
-    const menuItem = await MenuItem.findById(req.params.id);
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Menu item not found'
+      });
+    }
 
+    const menuItem = await MenuItem.findById(req.params.id);
     if (!menuItem) {
       return res.status(404).json({
         success: false,
@@ -190,7 +218,8 @@ exports.deleteMenuItem = async (req, res) => {
       });
     }
 
-    await menuItem.remove();
+    await Review.deleteMany({ menuItem: menuItem._id });
+    await menuItem.deleteOne();
 
     res.json({
       success: true,
@@ -210,9 +239,9 @@ exports.deleteMenuItem = async (req, res) => {
 // @access  Public
 exports.getMenuByCategory = async (req, res) => {
   try {
-    const menuItems = await MenuItem.find({ 
+    const menuItems = await MenuItem.find({
       category: req.params.category,
-      isAvailable: true 
+      isAvailable: true
     });
 
     res.json({
@@ -234,9 +263,9 @@ exports.getMenuByCategory = async (req, res) => {
 // @access  Public
 exports.getFeaturedItems = async (req, res) => {
   try {
-    const menuItems = await MenuItem.find({ 
+    const menuItems = await MenuItem.find({
       isFeatured: true,
-      isAvailable: true 
+      isAvailable: true
     }).limit(8);
 
     res.json({

@@ -2,16 +2,17 @@ const express = require('express');
 const router = express.Router();
 const {
   createOrder,
+  simulateOrderPayment,
   getOrders,
   getOrder,
   getMyOrders,
   updateOrderStatus,
   cancelOrder
 } = require('../controllers/orderController');
-const { protect, authorize } = require('../middleware/authMiddleware');
+const { protect, optionalProtect, authorize } = require('../middleware/authMiddleware');
 
-// Public route for creating simple orders (take-away, delivery)
-router.post('/', createOrder);
+// Public/authenticated route for creating orders (attaches req.user when signed in)
+router.post('/', optionalProtect, createOrder);
 
 // All other routes require authentication
 router.use(protect);
@@ -20,6 +21,8 @@ router.route('/')
   .get(authorize('admin', 'staff'), getOrders);
 
 router.get('/myorders', getMyOrders);
+
+router.post('/:id/simulate-payment', simulateOrderPayment);
 
 router.route('/:id')
   .get(getOrder);

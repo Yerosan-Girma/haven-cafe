@@ -9,11 +9,9 @@ exports.protect = async (req, res, next) => {
     req.headers.authorization &&
     req.headers.authorization.startsWith('Bearer')
   ) {
-    // Set token from Bearer token in header
     token = req.headers.authorization.split(' ')[1];
   }
 
-  // Make sure token exists
   if (!token) {
     return res.status(401).json({
       success: false,
@@ -22,13 +20,19 @@ exports.protect = async (req, res, next) => {
   }
 
   try {
-    // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id);
 
-    req.user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User account no longer exists'
+      });
+    }
 
+    req.user = user;
     next();
-  } catch (err) {
+  } catch {
     return res.status(401).json({
       success: false,
       message: 'Not authorized to access this route'
@@ -36,7 +40,7 @@ exports.protect = async (req, res, next) => {
   }
 };
 
-// Optional protect - sets req.user if token is present, but does NOT block if no token
+// Optional protect - sets req.user if valid token is present, otherwise proceeds as guest
 exports.optionalProtect = async (req, res, next) => {
   let token;
 
@@ -48,16 +52,17 @@ exports.optionalProtect = async (req, res, next) => {
   }
 
   if (!token) {
-    // No token - proceed as guest
+    req.user = null;
     return next();
   }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(decoded.id);
+    const user = await User.findById(decoded.id);
+    req.user = user || null;
     next();
-  } catch (err) {
-    // Invalid token - proceed as guest (don't block)
+  } catch {
+    req.user = null;
     next();
   }
 };
@@ -65,6 +70,12 @@ exports.optionalProtect = async (req, res, next) => {
 // Grant access to specific roles
 exports.authorize = (...roles) => {
   return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authorized to access this route'
+      });
+    }
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
@@ -73,4 +84,4 @@ exports.authorize = (...roles) => {
     }
     next();
   };
-};
+};

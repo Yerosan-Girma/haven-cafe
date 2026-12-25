@@ -47,9 +47,9 @@ const AdminReservations = () => {
 
     if (searchTerm) {
       filtered = filtered.filter(res =>
-        res.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        res.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        res.confirmationNumber.toLowerCase().includes(searchTerm.toLowerCase())
+        res.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        res.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        res.confirmationNumber?.toLowerCase().includes(searchTerm.toLowerCase())
       )
     }
 
@@ -168,6 +168,7 @@ const AdminReservations = () => {
     >
       <div className="container-custom">
         <SectionTitle
+          as="h1"
           title="Reservation Management"
           subtitle="Manage and control all table reservations"
         />
@@ -280,7 +281,7 @@ const AdminReservations = () => {
                       <td className="px-6 py-4">
                         <div>
                           <p className="text-gray-800 font-medium">{reservation.guests} guests</p>
-                          <p className="text-xs text-gray-500 capitalize">{reservation.tablePreference.replace('-', ' ')}</p>
+                          <p className="text-xs text-gray-500 capitalize">{(reservation.tablePreference || 'no-preference').replace('-', ' ')}</p>
                           {reservation.specialRequests && (
                             <p className="text-xs text-amber-600 mt-1 truncate max-w-[150px]" title={reservation.specialRequests}>
                               {reservation.specialRequests}

@@ -9,12 +9,16 @@ exports.register = async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ success: false, errors: errors.array() });
+      return res.status(400).json({
+        success: false,
+        message: errors.array().map(e => e.msg).join(', '),
+        errors: errors.array()
+      });
     }
 
-    const { name, email, password, phone } = req.body;
+    const { name, password, phone } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
 
-    // Check if user exists
     let user = await User.findOne({ email });
     if (user) {
       return res.status(400).json({
@@ -23,15 +27,13 @@ exports.register = async (req, res) => {
       });
     }
 
-    // Create user
     user = await User.create({
-      name,
+      name: String(name).trim(),
       email,
       password,
       phone
     });
 
-    // Generate token
     const token = generateToken(user._id);
 
     res.status(201).json({
@@ -47,6 +49,13 @@ exports.register = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(val => val.message);
+      return res.status(400).json({
+        success: false,
+        message: messages.join(', ')
+      });
+    }
     res.status(500).json({
       success: false,
       message: 'Server Error'
@@ -61,12 +70,16 @@ exports.login = async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ success: false, errors: errors.array() });
+      return res.status(400).json({
+        success: false,
+        message: errors.array().map(e => e.msg).join(', '),
+        errors: errors.array()
+      });
     }
 
-    const { email, password } = req.body;
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const { password } = req.body;
 
-    // Check for user
     const user = await User.findOne({ email }).select('+password');
     if (!user) {
       return res.status(401).json({
@@ -75,7 +88,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Check if password matches
     const isMatch = await user.matchPassword(password);
     if (!isMatch) {
       return res.status(401).json({
@@ -84,7 +96,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Generate token
     const token = generateToken(user._id);
 
     res.json({
@@ -132,11 +143,11 @@ exports.getMe = async (req, res) => {
 // @access  Private
 exports.updateDetails = async (req, res) => {
   try {
-    const fieldsToUpdate = {
-      name: req.body.name,
-      email: req.body.email,
-      phone: req.body.phone
-    };
+    const fieldsToUpdate = {};
+    if (req.body.name !== undefined) fieldsToUpdate.name = String(req.body.name).trim();
+    if (req.body.email !== undefined) fieldsToUpdate.email = String(req.body.email).trim().toLowerCase();
+    if (req.body.phone !== undefined) fieldsToUpdate.phone = String(req.body.phone).trim();
+    if (req.body.address !== undefined) fieldsToUpdate.address = req.body.address;
 
     const user = await User.findByIdAndUpdate(req.user.id, fieldsToUpdate, {
       new: true,
@@ -149,6 +160,19 @@ exports.updateDetails = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
+    if (error.code === 11000) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email is already in use'
+      });
+    }
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(val => val.message);
+      return res.status(400).json({
+        success: false,
+        message: messages.join(', ')
+      });
+    }
     res.status(500).json({
       success: false,
       message: 'Server Error'
@@ -161,17 +185,24 @@ exports.updateDetails = async (req, res) => {
 // @access  Private
 exports.updatePassword = async (req, res) => {
   try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword || String(newPassword).length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password and a new password of at least 6 characters are required'
+      });
+    }
+
     const user = await User.findById(req.user.id).select('+password');
 
-    // Check current password
-    if (!(await user.matchPassword(req.body.currentPassword))) {
+    if (!(await user.matchPassword(currentPassword))) {
       return res.status(401).json({
         success: false,
         message: 'Password is incorrect'
       });
     }
 
-    user.password = req.body.newPassword;
+    user.password = newPassword;
     await user.save();
 
     const token = generateToken(user._id);

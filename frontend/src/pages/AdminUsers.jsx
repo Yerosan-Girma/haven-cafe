@@ -120,6 +120,7 @@ const AdminUsers = () => {
     >
       <div className="container-custom">
         <SectionTitle
+          as="h1"
           title="User Management"
           subtitle="Manage and control all user accounts"
         />

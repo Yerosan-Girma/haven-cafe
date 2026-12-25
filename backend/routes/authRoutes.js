@@ -9,6 +9,7 @@ const {
   updatePassword
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
+const { authLimiter } = require('../middleware/securityMiddleware');
 
 // Validation rules
 const registerValidation = [
@@ -22,8 +23,8 @@ const loginValidation = [
   body('password').notEmpty().withMessage('Password is required')
 ];
 
-router.post('/register', registerValidation, register);
-router.post('/login', loginValidation, login);
+router.post('/register', authLimiter, registerValidation, register);
+router.post('/login', authLimiter, loginValidation, login);
 router.get('/me', protect, getMe);
 router.put('/updatedetails', protect, updateDetails);
 router.put('/updatepassword', protect, updatePassword);

@@ -1,18 +1,27 @@
 const nodemailer = require('nodemailer');
 
 const sendEmail = async (options) => {
+  const { SMTP_HOST, SMTP_PORT, SMTP_EMAIL, SMTP_PASSWORD } = process.env;
+
+  if (!SMTP_HOST || !SMTP_EMAIL || !SMTP_PASSWORD) {
+    return { skipped: true, reason: 'SMTP not configured' };
+  }
+
+  const fromEmail = process.env.FROM_EMAIL || SMTP_EMAIL;
+  const fromName = process.env.FROM_NAME || 'Haven Cafe';
+
   try {
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: process.env.SMTP_PORT,
+      host: SMTP_HOST,
+      port: Number(SMTP_PORT) || 587,
       auth: {
-        user: process.env.SMTP_EMAIL,
-        pass: process.env.SMTP_PASSWORD
+        user: SMTP_EMAIL,
+        pass: SMTP_PASSWORD
       }
     });
 
     const message = {
-      from: `${process.env.FROM_NAME} <${process.env.FROM_EMAIL}>`,
+      from: `${fromName} <${fromEmail}>`,
       to: options.email,
       subject: options.subject,
       html: options.html

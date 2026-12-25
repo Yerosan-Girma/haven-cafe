@@ -21,12 +21,23 @@ const Footer = () => {
     ],
   }
 
+  const socialLinks = [
+    { Icon: FaFacebook, label: 'Haven Cafe on Facebook', href: 'https://facebook.com' },
+    { Icon: FaInstagram, label: 'Haven Cafe on Instagram', href: 'https://instagram.com' },
+    { Icon: FaTwitter, label: 'Haven Cafe on Twitter', href: 'https://twitter.com' },
+    { Icon: FaYelp, label: 'Haven Cafe on Yelp', href: 'https://yelp.com' },
+  ]
+
   return (
     <footer className="relative bg-gradient-to-br from-coffee-950 to-coffee-900 text-white pt-20 pb-10">
       {/* Decorative top wave */}
-      <div className="absolute top-0 left-0 right-0 transform -translate-y-full">
+      <div className="absolute top-0 left-0 right-0 transform -translate-y-full pointer-events-none">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" className="w-full">
-          <path fill="#31211b" fillOpacity="1" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" />
+          <path
+            fill="#31211b"
+            fillOpacity="1"
+            d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"
+          />
         </svg>
       </div>
 
@@ -40,16 +51,19 @@ const Footer = () => {
           >
             <div className="flex items-center space-x-2 mb-4">
               <span className="text-3xl">☕</span>
-              <h3 className="text-2xl font-heading font-bold">Brew Haven</h3>
+              <h3 className="text-2xl font-heading font-bold">Haven Cafe</h3>
             </div>
             <p className="text-coffee-200 mb-6">
-              Where every cup tells a story. Experience the finest coffee and ambiance in town.
+              Where every sip tells a story. Experience the finest coffee and warm hospitality in town.
             </p>
             <div className="flex space-x-4">
-              {[FaFacebook, FaInstagram, FaTwitter, FaYelp].map((Icon, index) => (
+              {socialLinks.map(({ Icon, label, href }) => (
                 <motion.a
-                  key={index}
-                  href="#"
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
                   whileHover={{ scale: 1.2, rotate: 5 }}
                   className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-amber-600 transition-colors"
                 >
@@ -96,7 +110,7 @@ const Footer = () => {
             <ul className="space-y-4">
               <li className="flex items-start space-x-3">
                 <FaMapMarkerAlt className="text-amber-500 mt-1" />
-                <span className="text-coffee-200">123 Coffee Street, Brew District, BD 12345</span>
+                <span className="text-coffee-200">123 Coffee Street, Haven District, HD 12345</span>
               </li>
               <li className="flex items-center space-x-3">
                 <FaPhone className="text-amber-500" />
@@ -104,7 +118,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center space-x-3">
                 <FaEnvelope className="text-amber-500" />
-                <span className="text-coffee-200">hello@brewhaven.com</span>
+                <span className="text-coffee-200">hello@havencafe.com</span>
               </li>
               <li className="flex items-start space-x-3">
                 <FaClock className="text-amber-500 mt-1" />
@@ -125,7 +139,7 @@ const Footer = () => {
           className="border-t border-white/10 pt-8 mt-8 text-center"
         >
           <p className="text-coffee-300">
-            © 2024 Yerosan Girma. All rights reserved. Crafted with ❤ and ☕
+            © {new Date().getFullYear()} Haven Cafe · Yerosan Girma. All rights reserved.
           </p>
         </motion.div>
       </div>

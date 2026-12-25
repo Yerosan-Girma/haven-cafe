@@ -7,36 +7,48 @@ import { useAuth } from '../../context/AuthContext'
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(true)
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== 'undefined' ? window.scrollY > 10 : false
+  )
   const [showAdminDropdown, setShowAdminDropdown] = useState(false)
-  const { cart } = useAppContext()
+  const { cartCount, setIsCartOpen } = useAppContext()
   const { user, isAuthenticated, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
 
   const isAdmin = user?.role === 'admin' || user?.role === 'staff'
+  const isHome = location.pathname === '/'
+  const showSolidNav = !isHome || isScrolled
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 0)
+      setIsScrolled(window.scrollY > 10)
     }
-    window.addEventListener('scroll', handleScroll)
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  }, [location.pathname])
+
+  useEffect(() => {
+    setIsOpen(false)
+    setShowAdminDropdown(false)
+  }, [location.pathname])
 
   const navLinks = [
     { path: '/', label: 'Home' },
     { path: '/menu', label: 'Menu' },
     { path: '/about', label: 'About' },
     { path: '/contact', label: 'Contact' },
+    { path: '/services', label: 'Services' },
   ]
 
-  const serviceLinks = [
-    { path: '/reservation', label: 'Dine In' },
-    { path: '/take-away', label: 'Take Away' },
-    { path: '/home-delivery', label: 'Home Delivery' },
-    { path: '/catering', label: 'Catering' },
-    { path: '/reservation', label: 'Private Events' },
+  const adminLinks = [
+    { path: '/admin', label: 'Dashboard' },
+    { path: '/admin/menu', label: 'Manage Menu' },
+    { path: '/admin/orders', label: 'Manage Orders' },
+    { path: '/admin/reservations', label: 'Manage Reservations' },
+    { path: '/admin/users', label: 'Manage Users' },
+    { path: '/admin/contacts', label: 'Messages' },
   ]
 
   const handleLogout = () => {
@@ -45,29 +57,16 @@ const Navbar = () => {
     setIsOpen(false)
   }
 
-  const navVariants = {
-    hidden: { y: -100, opacity: 0 },
-    visible: { 
-      y: 0, 
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 20
-      }
-    }
-  }
-
-  const textColor = isScrolled ? 'text-gray-700' : 'text-white'
+  const textColor = showSolidNav ? 'text-gray-700' : 'text-white'
 
   return (
     <motion.nav
-      initial="hidden"
-      animate="visible"
-      variants={navVariants}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled 
-          ? 'bg-white/95 backdrop-blur-md shadow-lg' 
+      initial={false}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        showSolidNav
+          ? 'bg-white/95 backdrop-blur-md shadow-md border-b border-amber-100/60'
           : 'bg-transparent'
       }`}
     >
@@ -82,7 +81,7 @@ const Navbar = () => {
             >
               ☕
             </motion.div>
-            <span className="text-2xl font-heading font-bold gradient-text">
+            <span className="text-xl sm:text-2xl font-heading font-bold gradient-text whitespace-nowrap">
               Haven Cafe
             </span>
           </Link>
@@ -95,58 +94,40 @@ const Navbar = () => {
                 to={link.path}
                 className="relative px-4 py-2"
               >
-                <span className={`relative z-10 text-sm font-medium transition-colors duration-300 ${
-                  location.pathname === link.path 
-                    ? 'text-amber-600' 
-                    : textColor
-                }`}>
+                <span
+                  className={`relative z-10 text-sm font-medium transition-colors duration-200 ${
+                    location.pathname === link.path ? 'text-amber-600' : textColor
+                  }`}
+                >
                   {link.label}
                 </span>
                 {location.pathname === link.path && (
                   <motion.div
                     layoutId="activeNav"
-                    className="absolute inset-0 bg-amber-100/50 rounded-lg"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 bg-amber-100/70 rounded-lg"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
               </Link>
             ))}
 
-            {/* Services Link */}
-            <Link
-              to="/services"
-              className="relative px-4 py-2 ml-2"
-            >
-              <span className={`relative z-10 text-sm font-medium transition-colors duration-300 ${
-                location.pathname === '/services'
-                  ? 'text-amber-600'
-                  : textColor
-              }`}>
-                Services
-              </span>
-              {location.pathname === '/services' && (
-                <motion.div
-                  layoutId="activeNav"
-                  className="absolute inset-0 bg-amber-100/50 rounded-lg"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
-              )}
-            </Link>
-
-            {/* Cart Button */}
+            {/* Desktop Cart Button */}
             <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="relative ml-2 p-2"
+              type="button"
+              aria-label="Open cart"
+              onClick={() => setIsCartOpen(true)}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              className="relative ml-2 p-2 rounded-full hover:bg-amber-50/20 transition-colors"
             >
               <HiShoppingBag className={`text-2xl ${textColor}`} />
-              {cart.length > 0 && (
+              {cartCount > 0 && (
                 <motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 bg-amber-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center"
+                  className="absolute -top-1 -right-1 bg-amber-600 text-white text-xs min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center font-semibold"
                 >
-                  {cart.length}
+                  {cartCount}
                 </motion.span>
               )}
             </motion.button>
@@ -154,23 +135,37 @@ const Navbar = () => {
             {/* Auth Buttons */}
             {isAuthenticated ? (
               <div className="flex items-center ml-2 gap-2">
-                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${isScrolled ? 'bg-amber-50 text-amber-700' : 'bg-white/20 text-white'}`}>
+                <Link
+                  to="/account"
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                    showSolidNav
+                      ? 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+                      : 'bg-white/20 text-white hover:bg-white/30'
+                  }`}
+                >
                   <HiUser className="text-sm" />
-                  <span className="text-sm font-medium">{user?.name?.split(' ')[0]}</span>
-                </div>
+                  <span>{user?.name?.split(' ')[0]}</span>
+                </Link>
 
                 {/* Admin Dropdown */}
                 {isAdmin && (
                   <div className="relative">
                     <motion.button
+                      type="button"
                       onClick={() => setShowAdminDropdown(!showAdminDropdown)}
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${isScrolled ? 'text-purple-600 hover:bg-purple-50' : 'text-white hover:bg-white/20'}`}
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                        showSolidNav
+                          ? 'text-purple-600 hover:bg-purple-50'
+                          : 'text-white hover:bg-white/20'
+                      }`}
                     >
                       <HiShieldCheck />
                       Admin
-                      <HiChevronDown className={`transition-transform ${showAdminDropdown ? 'rotate-180' : ''}`} />
+                      <HiChevronDown
+                        className={`transition-transform ${showAdminDropdown ? 'rotate-180' : ''}`}
+                      />
                     </motion.button>
 
                     <AnimatePresence>
@@ -179,36 +174,18 @@ const Navbar = () => {
                           initial={{ opacity: 0, y: -10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
-                          className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50"
+                          className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50"
                         >
-                          <Link
-                            to="/admin"
-                            onClick={() => setShowAdminDropdown(false)}
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-amber-50 hover:text-amber-600 transition-colors"
-                          >
-                            Dashboard
-                          </Link>
-                          <Link
-                            to="/admin/users"
-                            onClick={() => setShowAdminDropdown(false)}
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-amber-50 hover:text-amber-600 transition-colors"
-                          >
-                            Manage Users
-                          </Link>
-                          <Link
-                            to="/admin/reservations"
-                            onClick={() => setShowAdminDropdown(false)}
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-amber-50 hover:text-amber-600 transition-colors"
-                          >
-                            Manage Reservations
-                          </Link>
-                          <Link
-                            to="/admin/orders"
-                            onClick={() => setShowAdminDropdown(false)}
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-amber-50 hover:text-amber-600 transition-colors"
-                          >
-                            Manage Orders
-                          </Link>
+                          {adminLinks.map((item) => (
+                            <Link
+                              key={item.path}
+                              to={item.path}
+                              onClick={() => setShowAdminDropdown(false)}
+                              className="block px-4 py-2 text-sm text-gray-700 hover:bg-amber-50 hover:text-amber-600 transition-colors"
+                            >
+                              {item.label}
+                            </Link>
+                          ))}
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -217,10 +194,15 @@ const Navbar = () => {
 
                 <motion.button
                   id="navbar-logout-btn"
+                  type="button"
                   onClick={handleLogout}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${isScrolled ? 'text-gray-600 hover:bg-red-50 hover:text-red-500' : 'text-white/80 hover:text-white hover:bg-white/20'}`}
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                    showSolidNav
+                      ? 'text-gray-600 hover:bg-red-50 hover:text-red-500'
+                      : 'text-white/90 hover:text-white hover:bg-white/20'
+                  }`}
                 >
                   <HiLogout />
                   Logout
@@ -231,9 +213,14 @@ const Navbar = () => {
                 <Link to="/login">
                   <motion.button
                     id="navbar-login-btn"
+                    type="button"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${isScrolled ? 'text-gray-700 hover:text-amber-600' : 'text-white hover:text-amber-200'}`}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                      showSolidNav
+                        ? 'text-gray-700 hover:text-amber-600'
+                        : 'text-white hover:text-amber-200'
+                    }`}
                   >
                     Sign In
                   </motion.button>
@@ -241,6 +228,7 @@ const Navbar = () => {
                 <Link to="/register">
                   <motion.button
                     id="navbar-register-btn"
+                    type="button"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-full text-sm font-medium shadow-md hover:shadow-amber-500/40 transition-all"
@@ -252,17 +240,34 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2"
-          >
-            {isOpen ? (
-              <HiX className={`text-2xl ${textColor}`} />
-            ) : (
-              <HiMenu className={`text-2xl ${textColor}`} />
-            )}
-          </button>
+          {/* Mobile Controls (Cart + Menu) */}
+          <div className="md:hidden flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Open cart"
+              onClick={() => setIsCartOpen(true)}
+              className="relative p-2"
+            >
+              <HiShoppingBag className={`text-2xl ${textColor}`} />
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-amber-600 text-white text-xs min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center font-semibold">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              aria-label="Toggle navigation menu"
+              onClick={() => setIsOpen(!isOpen)}
+              className="p-2"
+            >
+              {isOpen ? (
+                <HiX className={`text-2xl ${textColor}`} />
+              ) : (
+                <HiMenu className={`text-2xl ${textColor}`} />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -273,9 +278,9 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white/95 backdrop-blur-md"
+            className="md:hidden bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-lg"
           >
-            <div className="px-4 py-4 space-y-2">
+            <div className="px-4 py-4 space-y-1.5">
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
@@ -283,7 +288,7 @@ const Navbar = () => {
                   onClick={() => setIsOpen(false)}
                   className={`block px-4 py-3 rounded-lg transition-colors ${
                     location.pathname === link.path
-                      ? 'bg-amber-100 text-amber-600'
+                      ? 'bg-amber-100 text-amber-600 font-semibold'
                       : 'text-gray-700 hover:bg-amber-50'
                   }`}
                 >
@@ -291,18 +296,24 @@ const Navbar = () => {
                 </Link>
               ))}
 
-              {/* Mobile Services Link */}
-              <Link
-                to="/services"
-                onClick={() => setIsOpen(false)}
-                className={`block px-4 py-3 rounded-lg transition-colors ${
-                  location.pathname === '/services'
-                    ? 'bg-amber-100 text-amber-600'
-                    : 'text-gray-700 hover:bg-amber-50'
-                }`}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false)
+                  setIsCartOpen(true)
+                }}
+                className="w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-amber-50 transition-colors flex items-center justify-between"
               >
-                Services
-              </Link>
+                <span className="flex items-center gap-2">
+                  <HiShoppingBag className="text-amber-600" />
+                  Cart
+                </span>
+                {cartCount > 0 && (
+                  <span className="px-2 py-0.5 bg-amber-600 text-white text-xs rounded-full font-semibold">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
 
               {/* Mobile Auth */}
               <div className="pt-2 border-t border-gray-100">
@@ -312,42 +323,34 @@ const Navbar = () => {
                       Signed in as <span className="font-semibold text-gray-700">{user?.name}</span>
                     </div>
 
-                    {/* Mobile Admin Links */}
+                    <Link
+                      to="/account"
+                      onClick={() => setIsOpen(false)}
+                      className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-amber-50 transition-colors flex items-center gap-2"
+                    >
+                      <HiUser className="text-amber-600" /> My Orders &amp; Bookings
+                    </Link>
+
                     {isAdmin && (
                       <>
-                        <div className="px-4 py-2 text-sm font-semibold text-purple-600">Admin Panel</div>
-                        <Link
-                          to="/admin"
-                          onClick={() => setIsOpen(false)}
-                          className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-purple-50 transition-colors flex items-center gap-2"
-                        >
-                          <HiShieldCheck /> Dashboard
-                        </Link>
-                        <Link
-                          to="/admin/users"
-                          onClick={() => setIsOpen(false)}
-                          className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-purple-50 transition-colors"
-                        >
-                          Manage Users
-                        </Link>
-                        <Link
-                          to="/admin/reservations"
-                          onClick={() => setIsOpen(false)}
-                          className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-purple-50 transition-colors"
-                        >
-                          Manage Reservations
-                        </Link>
-                        <Link
-                          to="/admin/orders"
-                          onClick={() => setIsOpen(false)}
-                          className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-purple-50 transition-colors"
-                        >
-                          Manage Orders
-                        </Link>
+                        <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-purple-600">
+                          Admin Panel
+                        </div>
+                        {adminLinks.map((item) => (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            onClick={() => setIsOpen(false)}
+                            className="block px-4 py-2.5 rounded-lg text-gray-700 hover:bg-purple-50 transition-colors"
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
                       </>
                     )}
 
                     <button
+                      type="button"
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-3 rounded-lg text-red-500 hover:bg-red-50 transition-colors flex items-center gap-2"
                     >
@@ -356,12 +359,18 @@ const Navbar = () => {
                   </>
                 ) : (
                   <>
-                    <Link to="/login" onClick={() => setIsOpen(false)}
-                      className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-amber-50 transition-colors">
+                    <Link
+                      to="/login"
+                      onClick={() => setIsOpen(false)}
+                      className="block px-4 py-3 rounded-lg text-gray-700 hover:bg-amber-50 transition-colors"
+                    >
                       Sign In
                     </Link>
-                    <Link to="/register" onClick={() => setIsOpen(false)}
-                      className="block px-4 py-3 rounded-lg bg-amber-500 text-white font-medium mt-1 text-center">
+                    <Link
+                      to="/register"
+                      onClick={() => setIsOpen(false)}
+                      className="block px-4 py-3 rounded-lg bg-amber-500 text-white font-medium mt-1 text-center"
+                    >
                       Register
                     </Link>
                   </>

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { authAPI } from '../utils/api'
 
 const AuthContext = createContext()
@@ -9,6 +9,19 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(localStorage.getItem('token') || null)
   const [isLoading, setIsLoading] = useState(true)
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('token')
+    setToken(null)
+    setUser(null)
+  }, [])
+
+  // Handle automatic logout on 401 expired session responses
+  useEffect(() => {
+    const handleExpired = () => logout()
+    window.addEventListener('auth:expired', handleExpired)
+    return () => window.removeEventListener('auth:expired', handleExpired)
+  }, [logout])
 
   // On mount, try to fetch current user if token exists
   useEffect(() => {
@@ -30,7 +43,7 @@ export const AuthProvider = ({ children }) => {
       setIsLoading(false)
     }
     initAuth()
-  }, [])
+  }, [logout])
 
   const login = async (credentials) => {
     const { data } = await authAPI.login(credentials)
@@ -50,12 +63,6 @@ export const AuthProvider = ({ children }) => {
       setUser(data.user)
     }
     return data
-  }
-
-  const logout = () => {
-    localStorage.removeItem('token')
-    setToken(null)
-    setUser(null)
   }
 
   const value = {

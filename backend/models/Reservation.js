@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const Counter = require('./Counter');
 
 const reservationSchema = new mongoose.Schema({
   user: {
@@ -13,19 +14,23 @@ const reservationSchema = new mongoose.Schema({
   },
   name: {
     type: String,
-    required: [true, 'Please provide your name']
+    required: [true, 'Please provide your name'],
+    trim: true
   },
   email: {
     type: String,
     required: [true, 'Please provide your email'],
+    lowercase: true,
+    trim: true,
     match: [
-      /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       'Please add a valid email'
     ]
   },
   phone: {
     type: String,
-    required: [true, 'Please provide phone number']
+    required: [true, 'Please provide phone number'],
+    trim: true
   },
   date: {
     type: Date,
@@ -39,7 +44,7 @@ const reservationSchema = new mongoose.Schema({
     type: Number,
     required: [true, 'Please provide number of guests'],
     min: [1, 'Minimum 1 guest required'],
-    max: [100, 'Maximum 100 guests allowed']
+    max: [500, 'Maximum 500 guests allowed']
   },
   occasion: {
     type: String,
@@ -89,11 +94,25 @@ const reservationSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Generate confirmation number
+reservationSchema.index({ user: 1, date: -1 });
+reservationSchema.index({ email: 1, date: 1, time: 1, status: 1 });
+
+// Generate monotonic confirmation number so deleted bookings never cause duplicates
 reservationSchema.pre('save', async function() {
   if (!this.confirmationNumber) {
-    const count = await mongoose.model('Reservation').countDocuments();
-    this.confirmationNumber = `RES-${String(count + 1).padStart(5, '0')}`;
+    const seq = await Counter.getNextSequence('reservationConfirmation', async () => {
+      const existing = await mongoose.model('Reservation')
+        .find({ confirmationNumber: /^RES-\d+$/ })
+        .select('confirmationNumber')
+        .lean();
+      let max = 0;
+      for (const doc of existing) {
+        const num = Number.parseInt(doc.confirmationNumber.slice(4), 10);
+        if (Number.isFinite(num) && num > max) max = num;
+      }
+      return max;
+    });
+    this.confirmationNumber = `RES-${String(seq).padStart(5, '0')}`;
   }
 });
 

@@ -5,8 +5,7 @@ const {
   getReview,
   addReview,
   updateReview,
-  deleteReview,
-  getMenuItemReviews
+  deleteReview
 } = require('../controllers/reviewController');
 const { protect } = require('../middleware/authMiddleware');
 const { body } = require('express-validator');
@@ -14,17 +13,17 @@ const { body } = require('express-validator');
 // Validation rules
 const reviewValidation = [
   body('rating').isInt({ min: 1, max: 5 }).withMessage('Rating must be between 1 and 5'),
-  body('title').trim().notEmpty().withMessage('Title is required'),
-  body('comment').trim().notEmpty().withMessage('Comment is required')
+  body('title').optional({ checkFalsy: true }).trim().isLength({ max: 100 }).withMessage('Title cannot exceed 100 characters'),
+  body('comment').trim().notEmpty().withMessage('Comment is required').isLength({ max: 500 }).withMessage('Comment cannot exceed 500 characters')
 ];
 
-router.get('/', getMenuItemReviews);
+router.route('/')
+  .get(getReviews)
+  .post(protect, reviewValidation, addReview);
 
 router.route('/:id')
   .get(getReview)
   .put(protect, updateReview)
   .delete(protect, deleteReview);
-
-router.post('/', protect, reviewValidation, addReview);
 
 module.exports = router;
