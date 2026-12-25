@@ -1,15 +1,12 @@
 const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
-const path = require('path');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorMiddleware');
 
 // Load env vars
 dotenv.config();
-
-// Connect to database
-connectDB();
 
 // Route files
 const authRoutes = require('./routes/authRoutes');
@@ -53,6 +50,13 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Readiness follows the driver as it disconnects and reconnects.
+app.get('/api/ready', (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.set('Cache-Control', 'no-store');
+  res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
+});
+
 // Root route
 app.get('/', (req, res) => {
   res.json({
@@ -65,17 +69,51 @@ app.get('/', (req, res) => {
 // Error handler middleware
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
+async function startServer(port = process.env.PORT || 5000) {
+  await connectDB();
+  return new Promise((resolve, reject) => {
+    const server = app.listen(port);
+    server.once('error', reject);
+    server.once('listening', () => {
+      server.off('error', reject);
+      console.log(`Server running on port ${server.address().port}`);
+      resolve(server);
+    });
+  });
+}
 
-const server = app.listen(PORT, () => {
-  console.log(`🚀 Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
-  console.log(`📍 API URL: http://localhost:${PORT}/api`);
-  console.log(`📋 Health Check: http://localhost:${PORT}/api/health`);
-});
+if (require.main === module) {
+  let server;
+  let closing = false;
 
-// Handle unhandled promise rejections
-process.on('unhandledRejection', (err, promise) => {
-  console.log(`Error: ${err.message}`);
-  // Close server & exit process
-  server.close(() => process.exit(1));
-});
+  async function shutdown(code) {
+    if (closing) return;
+    closing = true;
+    const deadline = setTimeout(() => process.exit(1), 10000);
+    try {
+      if (server) await new Promise(resolve => server.close(resolve));
+      await mongoose.disconnect();
+    } catch {
+      console.error('Shutdown failed');
+      code = 1;
+    }
+    clearTimeout(deadline);
+    process.exit(code);
+  }
+
+  process.on('unhandledRejection', () => {
+    console.error('Unhandled promise rejection. Shutting down.');
+    shutdown(1);
+  });
+
+  startServer().then(listener => {
+    server = listener;
+    process.on('SIGTERM', () => shutdown(0));
+    process.on('SIGINT', () => shutdown(0));
+  }).catch(error => {
+    console.error(error.code ? 'HTTP server failed to listen' : error.message);
+    shutdown(1);
+  });
+}
+
+module.exports = { app, startServer };
